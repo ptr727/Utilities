@@ -202,6 +202,36 @@
             }
         },
         {
+            "label": "Lint: ShellCheck",
+            "type": "process",
+            "command": "python3",
+            "args": [ "${workspaceFolder}/hub_fetch_run.py", "scripts/docker_lint.py", "--linter", "shellcheck" ],
+            "windows": {
+                "command": "py",
+                "args": [ "-3", "${workspaceFolder}/hub_fetch_run.py", "scripts/docker_lint.py", "--linter", "shellcheck" ]
+            },
+            "problemMatcher": [],
+            "presentation": {
+                "showReuseMessage": false,
+                "clear": false
+            }
+        },
+        {
+            "label": "Lint: shfmt",
+            "type": "process",
+            "command": "python3",
+            "args": [ "${workspaceFolder}/hub_fetch_run.py", "scripts/docker_lint.py", "--linter", "shfmt" ],
+            "windows": {
+                "command": "py",
+                "args": [ "-3", "${workspaceFolder}/hub_fetch_run.py", "scripts/docker_lint.py", "--linter", "shfmt" ]
+            },
+            "problemMatcher": [],
+            "presentation": {
+                "showReuseMessage": false,
+                "clear": false
+            }
+        },
+        {
             "label": "Lint: Prose",
             "type": "process",
             "command": "python3",
@@ -239,6 +269,8 @@
                 "Lint: Workflows",
                 "Lint: Markdown",
                 "Lint: Spelling",
+                "Lint: ShellCheck",
+                "Lint: shfmt",
                 "Lint: EOL",
                 "Lint: Prose"
             ],
