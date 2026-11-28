@@ -66,7 +66,7 @@ dotnet tool update husky --local
 dotnet tool restore
 ```
 
-**Installing the commit hook.** The [`.husky/pre-commit`](./.husky/pre-commit) hook runs the formatting and style half of the clean-compile through Husky.Net. That means CSharpier and `dotnet format style`, and not the build between them. It then runs the fleet's prose gate on the staged files and the EOL repo gate, both through [`hub_fetch_run.py`](./hub_fetch_run.py). So a commit also needs `uv`, Python, and network access to GitHub, since the helper fetches both gates fresh on every run. A fresh clone has to install it once:
+**Installing the commit hook.** The [`.husky/pre-commit`](./.husky/pre-commit) hook runs the formatting and style half of the clean-compile through Husky.Net. That means CSharpier and `dotnet format style`, and not the build between them. It then runs the fleet's prose gate on the staged files and the EOL repo gate, both through [`hub_fetch_run.py`](./hub_fetch_run.py). So a commit also needs `uv`, Python, and network access to GitHub, since the helper fetches both gates fresh on every run. It also needs PyPI until uv has cached the prose gate's packages. A fresh clone has to install it once:
 
 ```shell
 dotnet tool restore
