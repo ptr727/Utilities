@@ -58,7 +58,7 @@ docker run --rm -v "$PWD":/mnt --workdir /mnt mvdan/shfmt:latest -d -- .husky/pr
 
 **Bumping the version floor.** [`version.json`](./version.json) carries the NBGV floor. Raise it on `develop` and let the promotion carry it to `main`, since `main` builds the stable version and every other branch a prerelease.
 
-**Updating the dotnet tools.** [`.config/dotnet-tools.json`](./.config/dotnet-tools.json) pins CSharpier and Husky.Net with `rollForward` false, so a tool version is a deliberate edit rather than a floated resolve. Dependabot does not track this manifest, so a CSharpier package bump it proposes has to be matched here by hand or the formatter CI runs will disagree with the one the editor and the hook run.
+**Updating the dotnet tools.** [`.config/dotnet-tools.json`](./.config/dotnet-tools.json) pins the CSharpier and Husky.Net versions, so a tool version is a deliberate edit rather than a floated resolve. Its `rollForward` setting chooses the runtime a tool may run on, not its version. CSharpier ships a .NET 11 build and keeps it false. Husky.Net 0.9.1 ships builds up to .NET 10 only, so its true lets it run on the .NET 11 runtime alone. Dependabot does not track this manifest, so a CSharpier package bump it proposes has to be matched here by hand. Otherwise the formatter CI runs disagrees with the one the editor and the hook run.
 
 ```shell
 dotnet tool update csharpier --local

@@ -48,7 +48,8 @@
   <ItemGroup>
     <None Include="..\README.md" Pack="true" PackagePath="" />
   </ItemGroup>
-  <Target Name="Husky" BeforeTargets="Restore;CollectPackageReferences" Condition="'$(HUSKY)' != 0">
+  <!-- A multi-targeted restore evaluates this project once per target framework, so the hook install runs only in the outer restore. -->
+  <Target Name="Husky" BeforeTargets="Restore;CollectPackageReferences" Condition="'$(HUSKY)' != 0 And '$(TargetFramework)' == ''">
     <Exec
       Command="dotnet tool restore"
       StandardOutputImportance="Low"

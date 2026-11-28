@@ -42,7 +42,10 @@ jobs:
     name: Validate job
     needs: [plan]
     if: ${{ needs.plan.outputs.publish == 'true' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@77a5e2d1a2424428c9962ed494f624a19264cb93 # 2.0.1625
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@ee7438c3b3a7d48fb75cbced6d7f8c9ab0eb813e # ptr727/ProjectTemplate#4538 head, a live test before a release
+    # The tests run on both library target frameworks, so CI installs the .NET 10 runtime beside the global.json line.
+    with:
+      dotnet-versions: '["11.0", "10.0"]'
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     permissions:
@@ -57,7 +60,7 @@ jobs:
     name: Publish project release job
     needs: [plan, validate]
     if: ${{ needs.plan.outputs.publish == 'true' && needs.validate.result == 'success' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@77a5e2d1a2424428c9962ed494f624a19264cb93 # 2.0.1625
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@ee7438c3b3a7d48fb75cbced6d7f8c9ab0eb813e # ptr727/ProjectTemplate#4538 head, a live test before a release
     permissions:
       contents: write
       actions: write
