@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <!-- The package ships one build per supported .NET line, so the single default from Directory.Build.props is cleared here. -->
+    <!-- A TargetFramework value would otherwise take precedence over TargetFrameworks and build only one target. -->
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <PublishAot>false</PublishAot>
     <InvariantGlobalization>false</InvariantGlobalization>
     <IsPackable>true</IsPackable>
@@ -24,13 +28,11 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
-  <!-- Microsoft.Extensions.Http.Resilience (Polly) is not annotated AOT-clean, so reference
-       AOT verification would fail the warnings-as-errors build. Gate it behind an explicit
-       PublishAot opt-in; the Sandbox project carries the end-to-end Native AOT proof.
-       IL3058 only reports that the Polly reference graph (Polly.Core, Polly.Extensions,
-       Polly.RateLimiting, Microsoft.Extensions.ObjectPool, System.Threading.RateLimiting) is
-       not annotated IsAotCompatible; it is advisory, not a trim or dynamic-code failure. The
-       Sandbox AOT publish and run is the authoritative proof that the pipeline works under AOT. -->
+  <!-- Microsoft.Extensions.Http.Resilience (Polly) is not annotated AOT-clean, so reference AOT verification would fail the warnings-as-errors build. -->
+  <!-- That verification is therefore gated behind an explicit PublishAot opt-in, and the Sandbox project carries the end-to-end Native AOT proof. -->
+  <!-- IL3058 only reports that the Polly reference graph is not annotated IsAotCompatible, and it is advisory rather than a trim or dynamic-code failure. -->
+  <!-- That graph is Polly.Core, Polly.Extensions, Polly.RateLimiting, Microsoft.Extensions.ObjectPool, and System.Threading.RateLimiting. -->
+  <!-- The Sandbox AOT publish and run is the authoritative proof that the pipeline works under AOT. -->
   <PropertyGroup Condition="'$(PublishAot)' == 'true'">
     <VerifyReferenceAotCompatibility>true</VerifyReferenceAotCompatibility>
     <NoWarn>$(NoWarn);IL3058</NoWarn>

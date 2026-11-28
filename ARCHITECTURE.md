@@ -6,9 +6,9 @@ The library is published as the NuGet package `ptr727.Utilities` and consumed di
 
 ## Projects
 
-- **`Utilities`** ([`Utilities/Utilities.csproj`](./Utilities/Utilities.csproj)): the library, and the only packable project. Target framework .NET 10.0. Its source is the publisher's shipped input, so a change here republishes the package.
-- **`Sandbox`** ([`Sandbox/Sandbox.csproj`](./Sandbox/Sandbox.csproj)): a console app for experimentation. Never packaged or published, and never referenced by the library.
-- **`UtilitiesTests`** ([`UtilitiesTests/UtilitiesTests.csproj`](./UtilitiesTests/UtilitiesTests.csproj)): the xUnit v3 suite, asserting through AwesomeAssertions and running on native Microsoft.Testing.Platform.
+- **`Utilities`** ([`Utilities/Utilities.csproj`](./Utilities/Utilities.csproj)): the library, and the only packable project. It targets .NET 10.0 and .NET 11.0, and the package carries one assembly per target framework. Its source is the publisher's shipped input, so a change here republishes the package.
+- **`Sandbox`** ([`Sandbox/Sandbox.csproj`](./Sandbox/Sandbox.csproj)): a console app for experimentation, on .NET 11.0. Never packaged or published, and never referenced by the library.
+- **`UtilitiesTests`** ([`UtilitiesTests/UtilitiesTests.csproj`](./UtilitiesTests/UtilitiesTests.csproj)): the xUnit v3 suite, asserting through AwesomeAssertions and running on native Microsoft.Testing.Platform. It runs once per library target framework, so each packaged assembly is tested on its own runtime.
 
 Shared MSBuild configuration lives in `Directory.Build.props` and every package version in `Directory.Packages.props`, both at the solution root. A `.csproj` carries a property only where it is project-specific or overrides the shared default, and a `PackageReference` carries no `Version` attribute.
 
