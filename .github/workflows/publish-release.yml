@@ -42,7 +42,7 @@ jobs:
     name: Validate job
     needs: [plan]
     if: ${{ needs.plan.outputs.publish == 'true' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@ee7438c3b3a7d48fb75cbced6d7f8c9ab0eb813e # ptr727/ProjectTemplate#4538 head, a live test before a release
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@ee7438c3b3a7d48fb75cbced6d7f8c9ab0eb813e # unreleased hub head, a live test that a release pin replaces before merge
     # The tests run on both library target frameworks, so CI installs the .NET 10 runtime beside the global.json line.
     with:
       dotnet-versions: '["11.0", "10.0"]'
@@ -60,7 +60,7 @@ jobs:
     name: Publish project release job
     needs: [plan, validate]
     if: ${{ needs.plan.outputs.publish == 'true' && needs.validate.result == 'success' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@ee7438c3b3a7d48fb75cbced6d7f8c9ab0eb813e # ptr727/ProjectTemplate#4538 head, a live test before a release
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@ee7438c3b3a7d48fb75cbced6d7f8c9ab0eb813e # unreleased hub head, a live test that a release pin replaces before merge
     permissions:
       contents: write
       actions: write
