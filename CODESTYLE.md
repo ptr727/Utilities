@@ -99,9 +99,9 @@ These rules apply repo-wide, in every directory. Markdown lints clean via `markd
 
 ### Utilities Local Verification
 
-*This subsection is this repository's own rather than carried fleet content. It applies to every language section below.*
+*This subsection is this repository's own rather than carried fleet content. It applies to the whole file, General included.*
 
-- **Each linter's known-working invocation here is in [OPERATIONS.md "Local Verification"][operations-local-verification].** That covers the .NET clean-compile, the tests, the doc-lint set, the prose and repo gates, and the shell clean-compile. Use it wherever a section below routes to the hub-only `GOVERNANCE.md` "Running the Linters Locally (Known-Working Invocations)".
+- **Each linter's known-working invocation here is in [OPERATIONS.md "Local Verification"][operations-local-verification].** That covers the .NET clean-compile, the tests, the doc-lint set, the prose and repo gates, and the shell clean-compile. Use it wherever this file routes to the hub-only `GOVERNANCE.md` "Running the Linters Locally (Known-Working Invocations)".
 - **The commit gate is Husky.Net, scoped to the formatting and style tasks per [OPERATIONS.md "Tool Usage"][operations-tool-usage].** A fresh clone installs it per [OPERATIONS.md "Runbooks"][operations-runbooks].
 
 ## .NET
