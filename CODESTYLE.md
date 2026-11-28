@@ -97,6 +97,13 @@ Departures, stated on purpose so a reader does not "fix" them back:
 
 These rules apply repo-wide, in every directory. Markdown lints clean via `markdownlint-cli2` against the shared config. Spelling is US English via CSpell against the shared `cspell.json`, and the CI spelling gate covers `README.md` and `HISTORY.md` only. `HISTORY.md` mirrors the README's opening, and "Markdown" is a proper noun in prose. A repo excluding a subtree of its own that it does not treat as authored prose puts a `.markdownlint-cli2.jsonc` beside that content. That file carries its own `ignores`, instead of the repo editing the shared root config, whose contents are fleet-fixed. A committed data archive, a vendored theme, and a hand-maintained record each count as such a subtree. Those `ignores` patterns resolve against the directory holding them rather than against the repo root. So a repo-root-relative entry there matches nothing and reports no error saying so. Excluding through the CI workflow's own negated Markdown glob input instead is a CI-only fix. It leaves the same files flagged for anyone running the linter locally. The full rules are in the `comment-and-doc-style` Skill referenced above.
 
+### Utilities Local Verification
+
+*This subsection is this repository's own rather than carried fleet content. It applies to every language section below.*
+
+- **Each linter's known-working invocation here is in [OPERATIONS.md "Local Verification"][operations-local-verification].** That covers the .NET clean-compile, the tests, the doc-lint set, the prose and repo gates, and the shell clean-compile. Use it wherever a section below routes to the hub-only `GOVERNANCE.md` "Running the Linters Locally (Known-Working Invocations)".
+- **The commit gate is Husky.Net, scoped to the formatting and style tasks per [OPERATIONS.md "Tool Usage"][operations-tool-usage].** A fresh clone installs it per [OPERATIONS.md "Runbooks"][operations-runbooks].
+
 ## .NET
 
 *This section applies only to the .NET side. A repo with no .NET projects still carries it (the file is carried whole) and ignores it.*
@@ -113,7 +120,6 @@ This is packaged as the `dotnet-codestyle` Skill at `.agents/skills/dotnet-codes
 2. **Tests run on native Microsoft.Testing.Platform, not the VSTest bridge.** The .NET 10 SDK dropped that bridge, so [`global.json`](./global.json) sets `test.runner` to `Microsoft.Testing.Platform` and the test project sets `UseMicrosoftTestingPlatformRunner`. Coverage comes from `Microsoft.Testing.Extensions.CodeCoverage` rather than `coverlet.collector`, which is VSTest-only. The consequence is that the coverage flags differ from the older VSTest form: this repo runs `dotnet test --coverage --coverage-output-format cobertura`, and `--collect:"XPlat Code Coverage"` exits with zero tests ran here rather than degrading. [`OPERATIONS.md`](./OPERATIONS.md) "Local Verification" carries the exact command.
 3. **Repo-wide analyzer relaxations stay singular and documented.** [`.editorconfig`](./.editorconfig) relaxes exactly one rule for every project, `IDE0055`, because CSharpier owns formatting and a second formatter would fight it, and the reason is written at the relaxation. A narrower exception belongs on the symbol or in the owning project's own `.editorconfig` ([`Utilities/.editorconfig`](./Utilities/.editorconfig), [`UtilitiesTests/.editorconfig`](./UtilitiesTests/.editorconfig)), never as a new repo-wide entry.
 4. **Public API changes are contracts.** The library is consumed from `main` as a NuGet package, so a public type or member is a published contract. Read [`ARCHITECTURE.md`](./ARCHITECTURE.md) before changing or adding one, and record the new contract there in the same change.
-5. **Local verification and the commit gate are this repository's own.** Each linter's known-working invocation here, the shell clean-compile included, is in [OPERATIONS.md "Local Verification"][operations-local-verification]. The commit gate is Husky.Net, scoped to the formatting and style tasks per [OPERATIONS.md "Tool Usage"][operations-tool-usage]. A fresh clone installs it per [OPERATIONS.md "Runbooks"][operations-runbooks].
 
 ## Python
 
