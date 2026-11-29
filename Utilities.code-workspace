@@ -5,6 +5,7 @@
         }
     ],
     "settings": {
+        "markdown.extension.toc.levels": "2..3",
         "dotnet.defaultSolution": "Utilities.slnx",
         "files.trimTrailingWhitespace": true,
         "[markdown]": {
@@ -22,7 +23,8 @@
         "dotnet.formatting.organizeImportsOnFormat": true,
         "csharp.debug.symbolOptions.searchNuGetOrgSymbolServer": true,
         "csharp.debug.symbolOptions.searchMicrosoftSymbolServer": true,
-        "files.encoding": "utf8"
+        "files.encoding": "utf8",
+        "git.alwaysSignOff": true
     },
     "extensions": {
         "recommendations": [
@@ -31,7 +33,8 @@
             "streetsidesoftware.code-spell-checker",
             "editorconfig.editorconfig",
             "csharpier.csharpier-vscode",
-            "fanaticpythoner.better-todo-tree"
+            "fanaticpythoner.better-todo-tree",
+            "yzhang.markdown-all-in-one"
         ]
     }
 }
