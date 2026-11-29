@@ -1008,8 +1008,8 @@ public static class FileEx
             return false;
         }
 
-        fileList = new Collection<FileInfo>(files);
-        directoryList = new Collection<DirectoryInfo>(directories);
+        fileList = [.. files];
+        directoryList = [.. directories];
         return true;
     }
 

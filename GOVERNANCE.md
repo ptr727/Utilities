@@ -309,7 +309,7 @@ An overlap with `WORKFLOW.md` resolves **by subject**, never by blanket preceden
 
 ## Devcontainer
 
-Contributors commit to this repo with signed commits. This repo ships no committed devcontainer. Development is native on the .NET 10 SDK, which is the only toolchain the library, the sandbox app, and the test project need. The clean-compile tasks and the local commit hook are documented in [`CODESTYLE.md`](./CODESTYLE.md), and the commands to run them are in [`OPERATIONS.md`](./OPERATIONS.md).
+Contributors commit to this repo with signed commits. This repo ships no committed devcontainer. Development is native on the .NET 11 SDK, which builds every project and target framework. Running the net10.0 test leg also needs a .NET 10 runtime. The clean-compile tasks and the local commit hook are documented in [`CODESTYLE.md`](./CODESTYLE.md), and the commands to run them are in [`OPERATIONS.md`](./OPERATIONS.md).
 
 ## Editor and Tasks
 
@@ -331,7 +331,7 @@ Every repo's GitHub repository details (the About panel) follow a fixed conventi
 - [`AGENTS.md`](./AGENTS.md): the agent entry point, carrying context and delegation rules plus the map to the sections above.
 - [`GOVERNANCE.md`](./GOVERNANCE.md), [`CODESTYLE.md`](./CODESTYLE.md), [`WORKFLOW.md`](./WORKFLOW.md), [`OPERATIONS.md`](./OPERATIONS.md), [`AUDIT.md`](./AUDIT.md): the governance, operations, and audit docs. This file is the cross-cutting-rules authority.
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md): the library's module layout and its public-API and behavioral contracts. Read it before changing or adding a public type or member.
-- [`Utilities/`](./Utilities/) (`Utilities.csproj`): the library itself, published as the NuGet package `ptr727.Utilities`. Target framework .NET 10.0. This is the only packable project, and it is the only project whose source is a shipped input to the publisher.
+- [`Utilities/`](./Utilities/) (`Utilities.csproj`): the library itself, published as the NuGet package `ptr727.Utilities`. It targets .NET 10.0 and .NET 11.0. This is the only packable project, and it is the only project whose source is a shipped input to the publisher.
 - [`UtilitiesTests/`](./UtilitiesTests/) (`UtilitiesTests.csproj`): the xUnit v3 test suite, with assertions via AwesomeAssertions, running on native Microsoft.Testing.Platform.
 - [`Sandbox/`](./Sandbox/) (`Sandbox.csproj`): a scratch console project for local experiments, never packaged or published.
 - `Directory.Build.props` and `Directory.Packages.props`: the shared build configuration. Common MSBuild properties (`TargetFramework`, `Nullable`, `ImplicitUsings`, `AnalysisLevel`, and the like) live in `Directory.Build.props` at the solution root, so add a property to a `.csproj` only when it is project-specific or overrides the shared default. All NuGet package versions are centralized in `Directory.Packages.props`, `PackageReference` elements in `.csproj` files carry no `Version` attribute, and asset metadata (`PrivateAssets`, `IncludeAssets`) stays in the `.csproj` `PackageReference` element.

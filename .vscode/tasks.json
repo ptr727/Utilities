@@ -87,7 +87,9 @@
             "command": "dotnet",
             "args": [
                 "publish",
-                "${workspaceFolder}/Utilities/Utilities.csproj"
+                "${workspaceFolder}/Utilities/Utilities.csproj",
+                "--framework",
+                "net11.0"
             ],
             "problemMatcher": [
                 "$msCompile"
