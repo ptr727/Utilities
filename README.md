@@ -1,26 +1,26 @@
-# Utilities
+# Utilities <!-- omit from toc -->
 
 Some useful and not so useful C# .NET utility classes.
 
-## Build and Distribution
+## Build and Distribution <!-- omit from toc -->
 
 - **Source Code**: [GitHub][github-link] for source, issues, discussions, and CI/CD pipelines.
 - **Versioned Releases**: [GitHub Releases][releases-link] for version-tagged source archives and build artifacts.
 - **NuGet Packages**: [NuGet Packages][nuget-link] for the published `ptr727.Utilities` library.
 
-### Build Status
+### Build Status <!-- omit from toc -->
 
 [![Release Status][releasebuildstatus-shield]][actions-link]\
 [![Last Commit][lastcommit-shield]][commits-link]\
 [![Coverage][coverage-shield]][coverage-link]
 
-### Releases
+### Releases <!-- omit from toc -->
 
 [![GitHub Release][releaseversion-shield]][releases-link]\
 [![GitHub Pre-Release][prereleaseversion-shield]][releases-link]\
 [![NuGet Release][nugetreleaseversion-shield]][nuget-link]
 
-### Release Notes
+### Release Notes <!-- omit from toc -->
 
 **Version: 4.2**:
 
@@ -28,12 +28,8 @@ Some useful and not so useful C# .NET utility classes.
 
 See [Release History](./HISTORY.md) for complete release notes and older versions.
 
-## Table of Contents
+## Table of Contents <!-- omit from toc -->
 
-- [Build and Distribution](#build-and-distribution)
-  - [Build Status](#build-status)
-  - [Releases](#releases)
-  - [Release Notes](#release-notes)
 - [Installation](#installation)
 - [Questions or Issues](#questions-or-issues)
 - [Contributing](#contributing)
