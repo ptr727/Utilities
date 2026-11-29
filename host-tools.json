@@ -4,10 +4,10 @@
         {
             "name": "dotnet",
             "required": true,
-            "probes": [["dotnet", "--version"]],
-            "pattern": "(\\d+(?:\\.\\d+)*)",
-            "minimum": "11.0",
-            "why": "The build toolchain, and the clean-compile verification OPERATIONS.md documents before a commit runs through it. The floor is the SDK line rather than a measured breakage one version below it: global.json selects 11.0.100 and rolls forward only within that feature line, and the projects target net10.0 and net11.0, which only an 11.0 SDK builds together. The probe runs `dotnet --version` in the gate's own working directory rather than in the tree named by its --repo argument. Where no global.json sits there, that reports the newest installed SDK, so a host holding only a newer major passes the gate and then fails to build here.",
+            "probes": [["dotnet", "--list-sdks"]],
+            "pattern": "(?ms)^.*^((?:[0-9]|10)\\.\\d+\\.\\d+|11\\.0\\.\\d+) ",
+            "minimum": "11.0.100",
+            "why": "The build toolchain, and the clean-compile verification OPERATIONS.md documents before a commit runs through it. The floor is the SDK global.json selects rather than a measured breakage below it: global.json names 11.0.100 and rolls forward to the latest installed feature band and patch of the 11.0 line, never to another minor or major. The probe lists the installed SDKs rather than running `dotnet --version`, which answers for whatever global.json governs the gate's own working directory rather than for this repository. The pattern reads the highest installed release SDK at or below the 11.0 line, since the list is sorted ascending. Where a release 11.0 SDK is installed that is the one the roll-forward picks, and otherwise a lower line reads below the floor. A host with no release SDK at or below the 11.0 line, such as one holding only a later major, only prereleases, or a dotnet host with no SDK, reads no version. The gate then reports that the pattern read no version, which on such a host means a release 11.0 SDK is missing.",
             "source": {
                 "linux": "The Microsoft package repository per https://learn.microsoft.com/dotnet/core/install/linux, or the dotnet-install script, and not a distribution package that trails upstream.",
                 "macos": "The installer from https://dotnet.microsoft.com/download, or the dotnet-install script.",
