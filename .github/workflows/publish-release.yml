@@ -97,7 +97,7 @@ jobs:
       - name: Setup .NET SDK step
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.x
+          dotnet-version: 11.x
       # Trades the GitHub OIDC token for a short-lived NuGet key, so there is no stored API key.
       - name: NuGet login step
         id: nuget-login
