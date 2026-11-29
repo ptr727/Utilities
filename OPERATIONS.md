@@ -13,7 +13,7 @@ dotnet build "$PWD" --verbosity=diagnostic
 dotnet format style --verify-no-changes --severity=info --verbosity=detailed
 ```
 
-**Tests run on native Microsoft.Testing.Platform.** The .NET 10 SDK dropped the VSTest bridge, so the older `--collect:"XPlat Code Coverage"` form exits with zero tests ran rather than degrading, and it is not an alternative to reach for. This is the invocation, and it is the one CI runs:
+**Tests run on native Microsoft.Testing.Platform.** The .NET SDK has had no VSTest bridge since .NET 10. So the older `--collect:"XPlat Code Coverage"` form exits with zero tests ran rather than degrading, and it is not an alternative to reach for. This is the invocation, and it is the one CI runs:
 
 ```shell
 dotnet test --coverage --coverage-output-format cobertura --results-directory ./coverage
@@ -58,7 +58,7 @@ docker run --rm -v "$PWD":/mnt --workdir /mnt mvdan/shfmt:latest -d -- .husky/pr
 
 **Bumping the version floor.** [`version.json`](./version.json) carries the NBGV floor. Raise it on `develop` and let the promotion carry it to `main`, since `main` builds the stable version and every other branch a prerelease.
 
-**Updating the dotnet tools.** [`.config/dotnet-tools.json`](./.config/dotnet-tools.json) pins CSharpier and Husky.Net with `rollForward` false, so a tool version is a deliberate edit rather than a floated resolve. Dependabot does not track this manifest, so a CSharpier package bump it proposes has to be matched here by hand or the formatter CI runs will disagree with the one the editor and the hook run.
+**Updating the dotnet tools.** [`.config/dotnet-tools.json`](./.config/dotnet-tools.json) pins the CSharpier and Husky.Net versions, so a tool version is a deliberate edit rather than a floated resolve. Its `rollForward` setting chooses the runtime a tool may run on, not its version. CSharpier ships a .NET 11 build and keeps it false. Husky.Net 0.9.1 ships builds up to .NET 10 only, so its true lets it run on the .NET 11 runtime alone. Dependabot does not track this manifest, so a CSharpier package bump it proposes has to be matched here by hand. Otherwise the formatter CI runs disagrees with the one the editor and the hook run.
 
 ```shell
 dotnet tool update csharpier --local
@@ -66,7 +66,7 @@ dotnet tool update husky --local
 dotnet tool restore
 ```
 
-**Installing the commit hook.** Husky.Net runs the formatting and style half of the clean-compile before a commit, meaning CSharpier and `dotnet format style`, and not the build between them. A fresh clone has to install it once:
+**Installing the commit hook.** The [`.husky/pre-commit`](./.husky/pre-commit) hook runs the formatting and style half of the clean-compile through Husky.Net. That means CSharpier and `dotnet format style`, and not the build between them. It then runs the fleet's prose gate on the staged files and the EOL repo gate, both through [`hub_fetch_run.py`](./hub_fetch_run.py). So a commit also needs `uv`, Python, and network access to GitHub, since the helper fetches both gates fresh on every run. It also needs PyPI until uv has cached the prose gate's packages. A fresh clone has to install it once:
 
 ```shell
 dotnet tool restore
@@ -87,8 +87,8 @@ The library itself logs through an `ILoggerFactory` seam and configures no sink,
 
 - **CSharpier** owns C# formatting, which is why `IDE0055` is the one analyzer rule relaxed repo-wide. It is a local dotnet tool restored from the manifest, so `dotnet tool restore` precedes any use of it.
 - **`dotnet format style`** is built into the SDK and needs no restore.
-- **Husky.Net** runs the local pre-commit gate, defined in [`.husky/task-runner.json`](./.husky/task-runner.json). It carries the two formatting tasks rather than the whole clean-compile, so the build stays a step you run yourself and CI is the backstop.
-- **Docker** is required for the document linters and the EditorConfig checker, and for nothing else in this repo.
+- **Husky.Net** runs the .NET half of the local pre-commit gate, defined in [`.husky/task-runner.json`](./.husky/task-runner.json). It carries the two formatting tasks rather than the whole clean-compile, so the build stays a step you run yourself and CI is the backstop. The hook then adds the prose and EOL gates, while the Docker linters stay in CI and the VS Code Lint tasks.
+- **Docker** is required for the document linters, the shell linters, and the EditorConfig checker, and for nothing else in this repo.
 - The cspell accepted-word list and the path exclusions both live in [`cspell.json`](./cspell.json), the single source the editor extension, the CLI, and CI all read. Do not keep a parallel word list in the `.code-workspace` file.
 
 ## Configuration Layout
@@ -96,7 +96,7 @@ The library itself logs through an `ILoggerFactory` seam and configures no sink,
 - [`.editorconfig`](./.editorconfig): the per-file-type line endings and indentation plus the C# and ReSharper style block. The one repo-wide analyzer relaxation is written here with its reason. [`Utilities/.editorconfig`](./Utilities/.editorconfig) and [`UtilitiesTests/.editorconfig`](./UtilitiesTests/.editorconfig) narrow rules to their own project.
 - [`.gitattributes`](./.gitattributes): git's own line-ending enforcement, normalizing every detected text file to LF and holding the Windows command-script exceptions.
 - [`.markdownlint-cli2.jsonc`](./.markdownlint-cli2.jsonc), [`cspell.json`](./cspell.json), [`.editorconfig-checker.json`](./.editorconfig-checker.json): the document lint configuration the editor, the CLI, and CI share.
-- [`global.json`](./global.json): the SDK line and the `dotnet test` runner. It pins the .NET 10 SDK and rolls forward to its latest installed feature band, never to a newer major version. So every host needs a .NET 10 SDK installed, and builds on it even when a newer SDK is also present. It also puts the test run on Microsoft.Testing.Platform.
+- [`global.json`](./global.json): the SDK line and the `dotnet test` runner. It pins the .NET 11 SDK and rolls forward to its latest installed feature band, never to a newer major version. So every host needs a .NET 11 SDK, and builds on it even when a newer SDK is also present. The net10.0 test leg also needs a .NET 10 runtime. It also puts the test run on Microsoft.Testing.Platform.
 - [`hub_fetch_run.py`](./hub_fetch_run.py): the hub helper the VS Code Lint tasks call. It fetches a hub script from `main` and runs it through uv.
 - [`.codecov.yml`](./.codecov.yml): coverage reporting, informational so a coverage delta never gates a pull request.
 - [`host-tools.json`](./host-tools.json): what a host needs beyond the fleet declaration, layered over it tighten-only.

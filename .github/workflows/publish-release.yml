@@ -31,7 +31,7 @@ jobs:
   # Single source of the release-gate decision, publish or not and stable or not, reused by every job below.
   plan:
     name: Plan release job
-    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@df0ddfde9ed4b80a0d197e8b83a0f9541cf7e842 # 2.0.1521
+    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@084df0c44ee65d4b815617286f858f97d4274792 # 2.0.1642
     with:
       event_name: ${{ github.event_name }}
       actor: ${{ github.actor }}
@@ -42,7 +42,10 @@ jobs:
     name: Validate job
     needs: [plan]
     if: ${{ needs.plan.outputs.publish == 'true' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@df0ddfde9ed4b80a0d197e8b83a0f9541cf7e842 # 2.0.1521
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@084df0c44ee65d4b815617286f858f97d4274792 # 2.0.1642
+    # The tests run on both library target frameworks, so CI installs the .NET 10 runtime beside the global.json line.
+    with:
+      dotnet-versions: '["11.0", "10.0"]'
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     permissions:
@@ -57,7 +60,7 @@ jobs:
     name: Publish project release job
     needs: [plan, validate]
     if: ${{ needs.plan.outputs.publish == 'true' && needs.validate.result == 'success' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@df0ddfde9ed4b80a0d197e8b83a0f9541cf7e842 # 2.0.1521
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@084df0c44ee65d4b815617286f858f97d4274792 # 2.0.1642
     permissions:
       contents: write
       actions: write
@@ -94,7 +97,7 @@ jobs:
       - name: Setup .NET SDK step
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.x
+          dotnet-version: 11.x
       # Trades the GitHub OIDC token for a short-lived NuGet key, so there is no stored API key.
       - name: NuGet login step
         id: nuget-login

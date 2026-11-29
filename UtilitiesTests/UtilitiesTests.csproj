@@ -2,8 +2,11 @@
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
     <RootNamespace>ptr727.Utilities.Tests</RootNamespace>
-    <!-- .NET 10 SDK dropped the VSTest bridge for dotnet test; run xunit.v3 through native
-         Microsoft.Testing.Platform instead (paired with global.json's "test.runner" setting). -->
+    <!-- The tests run on every target framework the library ships, so each packaged build is exercised on its own runtime. -->
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <!-- The .NET SDK dropped the VSTest bridge for dotnet test, so xunit.v3 runs through native Microsoft.Testing.Platform instead. -->
+    <!-- That pairs with the test.runner setting in global.json. -->
     <OutputType>Exe</OutputType>
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
   </PropertyGroup>
@@ -15,10 +18,8 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <!-- coverlet.collector is VSTest-only; Microsoft.Testing.Extensions.CodeCoverage is the
-         native MTP coverage provider (drives the dotnet test coverage flag). -->
-    <!-- Unlike coverlet.collector, this extension's self-registration code is compiled in, so
-         "compile" must stay in IncludeAssets. -->
+    <!-- Microsoft.Testing.Extensions.CodeCoverage is the native MTP coverage provider that drives the dotnet test coverage flag, since coverlet.collector is VSTest-only. -->
+    <!-- Unlike coverlet.collector, this extension's self-registration code is compiled in, so "compile" must stay in IncludeAssets. -->
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>compile; runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

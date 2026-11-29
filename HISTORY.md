@@ -4,6 +4,9 @@ Some useful and not so useful C# .NET utility classes.
 
 ## Release History
 
+- v4.2:
+  - Added a .NET 11.0 build of the package beside the .NET 10.0 one, and the package now carries one assembly per target framework. A .NET 11 consumer gets the build compiled as C# 15 against the .NET 11 libraries and analyzers. A .NET 10 consumer keeps the C# 14 build it had, and the public API is the same on both.
+  - Moved the build to the .NET 11 SDK. The tests now run once per target framework, so each packaged assembly is exercised on its own runtime.
 - v4.1:
   - Fixed `Download.DownloadFile()` and `DownloadFileAsync()` corrupting the destination file: both opened it with `File.OpenWrite()`, which does not truncate, so a download over a longer existing file left that file's trailing bytes after the downloaded content and reported success. Both now truncate the destination explicitly and rewrite it in place, which keeps its permissions, ownership, and any links to it. The truncation happens once the response headers are accepted rather than once the body has arrived, so a download that fails partway now leaves a short file where it previously left the original bytes behind the new ones.
   - Moved the NuGet.org push out of the shared release task and into this repository's own publisher, restoring publishing. Trusted publishing validates the OIDC token's `job_workflow_ref` claim against the repository owning the package, and a push made from a workflow another repository hosts is rejected at the token exchange, which is what failed the first release attempt after the release chain was adopted.
