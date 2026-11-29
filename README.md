@@ -84,6 +84,7 @@ The third-party tools, libraries, and actions this project depends on.
 - [Microsoft.Extensions.Http.Resilience][resilience-link]: Resilience pipeline for HttpClient.
 - [Microsoft.Testing.Platform][testing-platform-link]: Test runner and extension host for .NET.
 - [Nerdbank.GitVersioning][nbgv-link]: Version computation from git height.
+- [Paths Filter][paths-filter-link]: GitHub action that filters jobs by changed paths.
 - [Polly][polly-link]: Resilience and transient-fault-handling library for .NET.
 - [Serilog][serilog-link]: Structured logging library for .NET.
 - [xUnit.Net][xunit-link]: Test framework for .NET.
@@ -135,8 +136,9 @@ Licensed under the [MIT License][license]\
 [husky-link]: https://alirezanet.github.io/Husky.Net/
 [markdownlint-link]: https://github.com/DavidAnson/markdownlint-cli2
 [nbgv-link]: https://github.com/dotnet/Nerdbank.GitVersioning
+[paths-filter-link]: https://github.com/dorny/paths-filter
 [polly-link]: https://www.pollydocs.org/
-[resilience-link]: https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience
+[resilience-link]: https://learn.microsoft.com/dotnet/core/resilience/http-resilience
 [serilog-link]: https://serilog.net/
-[testing-platform-link]: https://learn.microsoft.com/en-us/dotnet/core/testing/microsoft-testing-platform-intro
+[testing-platform-link]: https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-intro
 [xunit-link]: https://xunit.net/
