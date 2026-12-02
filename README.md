@@ -72,21 +72,31 @@ using ptr727.Utilities;
 
 The third-party tools, libraries, and actions this project depends on.
 
+- [actionlint][actionlint-link]: GitHub Actions workflow linter.
 - [AwesomeAssertions][awesomeassertions-link]: Assertion library for .NET tests.
 - [Codecov][codecov-link]: Coverage reporting service.
+- [CodeRabbit][coderabbit-link]: AI code review service.
 - [CSharpier][csharpier-link]: C# code formatter.
 - [cspell][cspell-link]: Spell checker.
 - [editorconfig-checker][editorconfig-checker-link]: Line-ending and whitespace linter.
 - [GitHub Actions][github-actions-link]: CI and automation runner.
+- [GitHub CLI][github-cli-link]: Command-line client for GitHub.
+- [GitHub Copilot][copilot-link]: AI coding assistant and code reviewer.
 - [GitHub Dependabot][dependabot-link]: Dependency update bot.
 - [Husky.Net][husky-link]: Git hook manager for .NET.
 - [markdownlint-cli2][markdownlint-link]: Markdown linter.
 - [Microsoft.Extensions.Http.Resilience][resilience-link]: Resilience pipeline for HttpClient.
+- [Microsoft.Extensions.Logging.Abstractions][logging-abstractions-link]: Logging abstractions for .NET.
 - [Microsoft.Testing.Platform][testing-platform-link]: Test runner and extension host for .NET.
 - [Nerdbank.GitVersioning][nbgv-link]: Version computation from git height.
+- [NuGet Login][nuget-login-link]: GitHub action that exchanges an OIDC token for a short-lived NuGet API key.
 - [Paths Filter][paths-filter-link]: GitHub action that filters jobs by changed paths.
 - [Polly][polly-link]: Resilience and transient-fault-handling library for .NET.
+- [Qodo][qodo-link]: AI code review service.
 - [Serilog][serilog-link]: Structured logging library for .NET.
+- [ShellCheck][shellcheck-link]: Shell script linter.
+- [shfmt][shfmt-link]: Shell script formatter.
+- [uv][uv-link]: Python package and project manager.
 - [xUnit.Net][xunit-link]: Test framework for .NET.
 
 ## License
@@ -125,20 +135,30 @@ Licensed under the [MIT License][license]\
 
 <!-- External -->
 
+[actionlint-link]: https://github.com/rhysd/actionlint
 [awesomeassertions-link]: https://awesomeassertions.org/
 [codecov-link]: https://about.codecov.io/
+[coderabbit-link]: https://www.coderabbit.ai/
+[copilot-link]: https://github.com/features/copilot
 [coverage-link]: https://app.codecov.io/gh/ptr727/Utilities
 [csharpier-link]: https://csharpier.com/
 [cspell-link]: https://cspell.org
 [dependabot-link]: https://github.com/dependabot
 [editorconfig-checker-link]: https://github.com/editorconfig-checker/editorconfig-checker
 [github-actions-link]: https://github.com/actions
+[github-cli-link]: https://cli.github.com/
 [husky-link]: https://alirezanet.github.io/Husky.Net/
+[logging-abstractions-link]: https://learn.microsoft.com/dotnet/core/extensions/logging
 [markdownlint-link]: https://github.com/DavidAnson/markdownlint-cli2
 [nbgv-link]: https://github.com/dotnet/Nerdbank.GitVersioning
+[nuget-login-link]: https://github.com/NuGet/login
 [paths-filter-link]: https://github.com/dorny/paths-filter
 [polly-link]: https://www.pollydocs.org/
+[qodo-link]: https://www.qodo.ai/
 [resilience-link]: https://learn.microsoft.com/dotnet/core/resilience/http-resilience
 [serilog-link]: https://serilog.net/
+[shellcheck-link]: https://www.shellcheck.net/
+[shfmt-link]: https://github.com/mvdan/sh
 [testing-platform-link]: https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-intro
+[uv-link]: https://docs.astral.sh/uv/
 [xunit-link]: https://xunit.net/
