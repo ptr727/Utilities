@@ -31,7 +31,7 @@ jobs:
   # Single source of the release-gate decision, publish or not and stable or not, reused by every job below.
   plan:
     name: Plan release job
-    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@084df0c44ee65d4b815617286f858f97d4274792 # 2.0.1642
+    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@27c9e5cfb52f0af44eb5d7cce17ed9de3fb59a71 # 2.0.1668
     with:
       event_name: ${{ github.event_name }}
       actor: ${{ github.actor }}
@@ -42,7 +42,7 @@ jobs:
     name: Validate job
     needs: [plan]
     if: ${{ needs.plan.outputs.publish == 'true' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@084df0c44ee65d4b815617286f858f97d4274792 # 2.0.1642
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@27c9e5cfb52f0af44eb5d7cce17ed9de3fb59a71 # 2.0.1668
     # The tests run on both library target frameworks, so CI installs the .NET 10 runtime beside the global.json line.
     with:
       dotnet-versions: '["11.0", "10.0"]'
@@ -50,6 +50,7 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     permissions:
       contents: read
+      pull-requests: read
 
   # Build, version, push, and release the triggering branch, main a stable release and develop a prerelease by dispatch.
   # This repository ships one target, the NuGet package, so every other target is disabled explicitly rather than left at its default.
@@ -60,7 +61,7 @@ jobs:
     name: Publish project release job
     needs: [plan, validate]
     if: ${{ needs.plan.outputs.publish == 'true' && needs.validate.result == 'success' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@084df0c44ee65d4b815617286f858f97d4274792 # 2.0.1642
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@27c9e5cfb52f0af44eb5d7cce17ed9de3fb59a71 # 2.0.1668
     permissions:
       contents: write
       actions: write
@@ -88,16 +89,24 @@ jobs:
       contents: read
       actions: write
     steps:
+      # The checkout comes first because it empties a workspace holding no repository, which would delete the download.
+      - name: Checkout global.json step
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: /global.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Download build artifacts step
         id: download
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: nuget-build-${{ github.ref_name }}
           path: ./nuget
+      # Only global.json is read, so the job installs the repository's own SDK line rather than a literal that lags it.
       - name: Setup .NET SDK step
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 11.x
+          global-json-file: global.json
       # Trades the GitHub OIDC token for a short-lived NuGet key, so there is no stored API key.
       - name: NuGet login step
         id: nuget-login
