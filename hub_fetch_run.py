@@ -8,7 +8,7 @@ The script runs as `uv run --no-project --script`.
 The packages its PEP 723 block declares therefore resolve, beside the data files it reads, which are fetched from the same ref.
 Usage: hub_fetch_run.py <hub-relative-path> [script-args...]
 Example: hub_fetch_run.py .github/actions/prose-gate/prose_lint.py --diff-commit -- <paths>
-On SIGINT or SIGTERM it stops the script, removes the fetched tree, and re-raises the signal.
+On SIGINT or SIGTERM it stops its direct child, the `uv run` that runs the script. It then removes the fetched tree and re-raises the signal.
 """
 
 import contextlib
@@ -32,10 +32,15 @@ PROVENANCE_VAR = "PROSE_GATE_PROVENANCE"
 PROSE_GATE_PATH = ".github/actions/prose-gate/prose_lint.py"
 # The files a script reads or imports from the hub tree, fetched before it runs.
 COMPANIONS = {
-    PROSE_GATE_PATH: (".github/actions/prose-gate/prose-gate.json",),
-    "scripts/docker_lint.py": (".github/actions/docker-lint-pins/Dockerfile",),
+    PROSE_GATE_PATH: (
+        ".github/actions/prose-gate/prose-gate.json",
+        ".github/actions/prose-gate/markdown_toc.py",
+    ),
+    "scripts/toc_lint.py": (".github/actions/prose-gate/markdown_toc.py",),
+    "scripts/docker_lint.py": ("scripts/docker-lint-pins/Dockerfile",),
 }
 LOOKUP_TIMEOUT = 5
+STOP_TIMEOUT = 10
 
 
 def lookup_via_git() -> tuple[str | None, str]:
@@ -123,6 +128,21 @@ def fetch_all(ref: str, paths: tuple[str, ...]) -> dict[str, bytes]:
     return fetched
 
 
+def stop(child: subprocess.Popen[bytes]) -> None:
+    """Stop `child`, killing it if it outlasts SIGTERM, so a stop always ends.
+
+    The handler passes over a second Ctrl-C.
+    So a child ignoring SIGTERM would otherwise hold this process and its fetched tree forever.
+    The kill reaches `child` alone, which is `uv run` rather than the script it started.
+    """
+    child.terminate()
+    try:
+        child.wait(timeout=STOP_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait()
+
+
 USAGE = "usage: hub_fetch_run.py <hub-relative-path> [script-args...]"
 
 
@@ -177,8 +197,7 @@ def main(argv: list[str]) -> int:
         try:
             return child.wait()
         finally:
-            child.terminate()
-            child.wait()
+            stop(child)
 
 
 # The first signal the handler took, where one interrupted the run.
