@@ -85,7 +85,7 @@ A round is the unit. Each one runs these steps, step 6 repeating as each worker 
    the next round. A file a parked group claims can pass to it instead, per "Grouping and File
    Claims".
 4. **Dispatch** one worker per group, within the dispatch limits in "Grouping and File Claims", per
-   "Dispatching a Worker".
+   "Dispatching a Worker". The scratchpad check in step 6 applies to each dispatch.
 5. **Collect** each worker's outcome: merged to develop, stopped on a maintainer-only question,
    parked behind another group's file claim, handed back for review, or abandoned.
    The adjudication in "Grouping and File Claims" and a confirmed-gone worker each produce that outcome. Bound this wait per "Bounding the Wait on a Worker".
@@ -102,8 +102,13 @@ A round is the unit. Each one runs these steps, step 6 repeating as each worker 
    believes done, and a declined or unfinished walk-through.
 6. **Clean up and refill as each worker ends**, rather than once the round's last worker has.
    Clean up the worktree, local branch, and remote branch of a group that merged or was abandoned, per
-   "Dispatching a Worker". Then run steps 1 to 3 afresh for the free slots and dispatch the
-   groups they form. Refilling stops once step 7
+   "Dispatching a Worker". A group's scratch is part of that cleanup. Once the worktree or fallback
+   clone is verified and removed, delete the group's scratch directory the brief named. Never delete one that still holds a
+   worktree git lists. Before
+   each new dispatch, check the filesystem holding the scratchpad, for example with Python's
+   `shutil.disk_usage`. Where it is more than 80% used, dispatch no more groups and report to
+   the maintainer. Otherwise run steps 1 to 3 afresh for the free slots and dispatch the groups
+   they form. Refilling stops once step 7
    starts. From then, and under the freeze, "The Promotion Boundary" step 6 says what may be
    dispatched. In an attended run, a free slot goes first to a stopped group whose question is
    answered. The
@@ -435,9 +440,20 @@ Brief on `AGENTS.md` "Context and Delegation Discipline"'s subagent shape.
   opening. The brief says so, and names the temporary root the clone goes under. The comment
   carries the name rather than the path, since the path can name the local account. The recorded
   name is the only way "Cleanup Is the Orchestrator's" can find a dead worker's clone.
-- **The worker does no cleanup**, which is this skill's one stated override of `drive-pr`'s
-  post-merge cleanup and of `repo-worktree`'s post-merge procedure. Say so in the brief, because
-  a worker following either alone will clean up. The worker still performs the merge itself, with
+- **The worker deletes the scratch it made that is not its working checkout, before its final
+  return.** A hand-back it is continued from is not one. The brief names one scratch directory for
+  the group under the scratchpad, and the worker makes all of it there. That is its environments,
+  copied data, build roots, and any comparison or baseline tree it added. A baseline added as a
+  worktree goes through a non-force `git worktree remove`, and an extra comparison clone is deleted.
+  A baseline git refuses to remove is left and reported with its path. The worker never deletes its
+  own working worktree or fallback clone, which "Cleanup Is the Orchestrator's" verifies and
+  removes. The brief names the run's one `UV_CACHE_DIR`, which the worker's own uv commands use. Its
+  `scripts/pr_review.py` calls follow the spelling rule the brief quotes. The worker builds a
+  baseline with `git worktree add` over the repository it is already working in, never a second
+  clone.
+- **The worker does no cleanup of its working checkout or branches.** That is this skill's one
+  stated override of `drive-pr`'s post-merge cleanup and of `repo-worktree`'s post-merge
+  procedure. Say so in the brief, because a worker following either alone will clean up. The worker still performs the merge itself, with
   `drive-pr` step 4's `merge` run without `--cleanup` or `--checkout`, and none of that step's
   `cleanup` routes run. What
   the override moves is the two cleanup halves `drive-pr` runs after it, the worktree procedure
@@ -979,6 +995,7 @@ subagents and holds only what they return.
    maintainer disposes of another task's uncommitted work.
 3. **Dispatch the group workers** per "Dispatching a Worker", each brief built
    from the group's line. Each brief also states the park duty below and the comment rule above.
+   The scratchpad check in "The Round" step 6 applies to each dispatch.
    A group worker drives to develop and ends there, whatever the scope.
 4. **Collect each worker's one-line outcome**, bounding the wait per "Bounding the Wait on a
    Worker". Collect a merged worker's owed actions too. Hold each per "The Round" step 5.
