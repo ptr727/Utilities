@@ -156,7 +156,8 @@ visible comments, routinely still carries a finding nobody has answered. Treatin
    - `coverage=none` is the only reason `pr_review.py` does not report the promotion ready, read
      from the digest's lines. A `VERDICT WITH NO COUNTED FINDING` headline, exit `50`, is a second
      reason until it is answered under item 3, and not after. A `shapes=HELD` hold is another
-     until its acknowledgment posts under item 4.
+     until its acknowledgment posts under item 4. A `title=HELD` hold is another until the
+     title is corrected, and not after.
 
    The merge then runs with `--match-head-commit` set to the head those were checked on. The
    evidence names each constituent pull request and how its coverage was stated. A
