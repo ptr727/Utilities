@@ -4,10 +4,10 @@
         {
             "name": "dotnet",
             "required": true,
-            "probes": [["dotnet", "--list-sdks"]],
-            "pattern": "(?ms)^.*^((?:[0-9]|10)\\.\\d+\\.\\d+|11\\.0\\.\\d+) ",
+            "probes": [["dotnet", "--version"]],
+            "pattern": "(\\d+(?:\\.\\d+)*)",
             "minimum": "11.0.100",
-            "why": "The build toolchain, and the clean-compile verification OPERATIONS.md documents before a commit runs through it. The floor is the SDK global.json selects rather than a measured breakage below it: global.json names 11.0.100 and rolls forward to the latest installed feature band and patch of the 11.0 line, never to another minor or major. The probe lists the installed SDKs rather than running `dotnet --version`, which answers for whatever global.json governs the gate's own working directory rather than for this repository. The pattern reads the highest installed release SDK at or below the 11.0 line, since the list is sorted ascending. Where a release 11.0 SDK is installed that is the one the roll-forward picks, and otherwise a lower line reads below the floor. A host with no release SDK at or below the 11.0 line, such as one holding only a later major, only prereleases, or a dotnet host with no SDK, reads no version. The gate then reports that the pattern read no version, which on such a host means a release 11.0 SDK is missing.",
+            "why": "The build toolchain, and the clean-compile verification OPERATIONS.md documents before a commit runs through it. The floor is the SDK global.json selects rather than a measured breakage below it. The gate runs the probe in the tree named by --repo, so it reads the SDK that global.json selects. A host whose SDKs do not satisfy that global.json makes `dotnet --version` exit non-zero, and the gate then reports the SDK as not installed.",
             "source": {
                 "linux": "The Microsoft package repository per https://learn.microsoft.com/dotnet/core/install/linux, or the dotnet-install script, and not a distribution package that trails upstream.",
                 "macos": "The installer from https://dotnet.microsoft.com/download, or the dotnet-install script.",
@@ -18,9 +18,9 @@
             "name": "dotnet-runtime-10",
             "required": true,
             "probes": [["dotnet", "--list-runtimes"]],
-            "pattern": "Microsoft\\.NETCore\\.App (10\\.\\d+\\.\\d+)",
+            "pattern": "Microsoft\\.NETCore\\.App (10\\.\\d+\\.\\d+) ",
             "minimum": "10.0",
-            "why": "The library and its tests target net10.0 beside net11.0, and `dotnet test` runs the net10.0 leg on the .NET 10 runtime, which the .NET 11 SDK does not carry. The floor is the target framework rather than a measured breakage. A host with no 10.0 runtime still answers this probe, so the gate reports the entry as one whose pattern read no version rather than as an absent tool. That report on such a host means the runtime is missing rather than that this declaration is wrong.",
+            "why": "The library and its tests target net10.0 beside net11.0, and `dotnet test` runs the net10.0 leg on the .NET 10 runtime, which the .NET 11 SDK does not carry. The floor is the target framework rather than a measured breakage. The pattern captures the 10.0 line alone, so a host listing only other lines reads as this runtime not installed.",
             "source": {
                 "linux": "The Microsoft package repository's dotnet-runtime-10.0 package, or the dotnet-install script with --runtime dotnet --channel 10.0.",
                 "macos": "The .NET 10 runtime installer from https://dotnet.microsoft.com/download, or the dotnet-install script with --runtime dotnet --channel 10.0.",
