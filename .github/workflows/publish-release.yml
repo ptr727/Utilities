@@ -15,6 +15,7 @@ on:
       - 'version.json'
       - 'Directory.Build.props'
       - 'Directory.Packages.props'
+      - 'global.json'
   workflow_dispatch:
 
 # GOVERNANCE.md "Workflow YAML Conventions" Concurrency exception (2).
