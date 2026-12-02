@@ -78,6 +78,7 @@ The third-party tools, libraries, and actions this project depends on.
 - [CodeRabbit][coderabbit-link]: AI code review service.
 - [CSharpier][csharpier-link]: C# code formatter.
 - [cspell][cspell-link]: Spell checker.
+- [Docker][docker-link]: Container build and runtime platform.
 - [editorconfig-checker][editorconfig-checker-link]: Line-ending and whitespace linter.
 - [GitHub Actions][github-actions-link]: CI and automation runner.
 - [GitHub CLI][github-cli-link]: Command-line client for GitHub.
@@ -144,6 +145,7 @@ Licensed under the [MIT License][license]\
 [csharpier-link]: https://csharpier.com/
 [cspell-link]: https://cspell.org
 [dependabot-link]: https://github.com/dependabot
+[docker-link]: https://www.docker.com/
 [editorconfig-checker-link]: https://github.com/editorconfig-checker/editorconfig-checker
 [github-actions-link]: https://github.com/actions
 [github-cli-link]: https://cli.github.com/
