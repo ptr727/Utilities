@@ -233,24 +233,20 @@ public class StringHistoryTests
     }
 
     [Fact]
-    public void Constructor_WithNegativeFirstLines_ShouldThrowArgumentOutOfRangeException()
-    {
+    public void Constructor_WithNegativeFirstLines_ShouldThrowArgumentOutOfRangeException() =>
         _ = FluentActions
             .Invoking(() => new StringHistory(maxFirstLines: -1, maxLastLines: 2))
             .Should()
             .Throw<ArgumentOutOfRangeException>()
             .WithParameterName("maxFirstLines");
-    }
 
     [Fact]
-    public void Constructor_WithNegativeLastLines_ShouldThrowArgumentOutOfRangeException()
-    {
+    public void Constructor_WithNegativeLastLines_ShouldThrowArgumentOutOfRangeException() =>
         _ = FluentActions
             .Invoking(() => new StringHistory(maxFirstLines: 2, maxLastLines: -1))
             .Should()
             .Throw<ArgumentOutOfRangeException>()
             .WithParameterName("maxLastLines");
-    }
 
     [Fact]
     public void MaxFirstLines_SetNegative_ShouldThrowArgumentOutOfRangeException()

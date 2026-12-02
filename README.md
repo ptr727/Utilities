@@ -1,41 +1,35 @@
-# Utilities
+# Utilities <!-- omit from toc -->
 
 Some useful and not so useful C# .NET utility classes.
 
-## Build and Distribution
+## Build and Distribution <!-- omit from toc -->
 
 - **Source Code**: [GitHub][github-link] for source, issues, discussions, and CI/CD pipelines.
 - **Versioned Releases**: [GitHub Releases][releases-link] for version-tagged source archives and build artifacts.
 - **NuGet Packages**: [NuGet Packages][nuget-link] for the published `ptr727.Utilities` library.
 
-### Build Status
+### Build Status <!-- omit from toc -->
 
 [![Release Status][releasebuildstatus-shield]][actions-link]\
 [![Last Commit][lastcommit-shield]][commits-link]\
 [![Coverage][coverage-shield]][coverage-link]
 
-### Releases
+### Releases <!-- omit from toc -->
 
 [![GitHub Release][releaseversion-shield]][releases-link]\
 [![GitHub Pre-Release][prereleaseversion-shield]][releases-link]\
 [![NuGet Release][nugetreleaseversion-shield]][nuget-link]
 
-### Release Notes
+### Release Notes <!-- omit from toc -->
 
-**Version: 4.1**:
+**Version: 4.2**:
 
-- Fixed `Download.DownloadFile()` and `DownloadFileAsync()` corrupting the destination when downloading over a longer existing file. The destination is now truncated and rewritten in place, keeping its permissions and any links to it. A download that fails partway leaves a short file rather than a mix of the new content and the old.
-- Added `StringHistory.SetLimits()` to apply both limits in one re-partition, which assigning the two properties in turn cannot do.
-- Fixed the `StringHistory` limit properties: `MaxFirstLines` and `MaxLastLines` now honor a limit assigned after lines have been appended, document zero on one side as retaining no lines on that side rather than as no limit, with both at zero remaining the one unrestricted mode, and reject a negative value with `ArgumentOutOfRangeException`.
+- Added a .NET 11.0 build of the package beside the .NET 10.0 one. A .NET 11 consumer gets the C# 15 build, and a .NET 10 consumer keeps the build it had. The public API is the same on both.
 
 See [Release History](./HISTORY.md) for complete release notes and older versions.
 
-## Table of Contents
+## Table of Contents <!-- omit from toc -->
 
-- [Build and Distribution](#build-and-distribution)
-  - [Build Status](#build-status)
-  - [Releases](#releases)
-  - [Release Notes](#release-notes)
 - [Installation](#installation)
 - [Questions or Issues](#questions-or-issues)
 - [Contributing](#contributing)
@@ -78,20 +72,32 @@ using ptr727.Utilities;
 
 The third-party tools, libraries, and actions this project depends on.
 
+- [actionlint][actionlint-link]: GitHub Actions workflow linter.
 - [AwesomeAssertions][awesomeassertions-link]: Assertion library for .NET tests.
 - [Codecov][codecov-link]: Coverage reporting service.
+- [CodeRabbit][coderabbit-link]: AI code review service.
 - [CSharpier][csharpier-link]: C# code formatter.
 - [cspell][cspell-link]: Spell checker.
+- [Docker][docker-link]: Container build and runtime platform.
 - [editorconfig-checker][editorconfig-checker-link]: Line-ending and whitespace linter.
 - [GitHub Actions][github-actions-link]: CI and automation runner.
+- [GitHub CLI][github-cli-link]: Command-line client for GitHub.
+- [GitHub Copilot][copilot-link]: AI coding assistant and code reviewer.
 - [GitHub Dependabot][dependabot-link]: Dependency update bot.
 - [Husky.Net][husky-link]: Git hook manager for .NET.
 - [markdownlint-cli2][markdownlint-link]: Markdown linter.
 - [Microsoft.Extensions.Http.Resilience][resilience-link]: Resilience pipeline for HttpClient.
+- [Microsoft.Extensions.Logging.Abstractions][logging-abstractions-link]: Logging abstractions for .NET.
 - [Microsoft.Testing.Platform][testing-platform-link]: Test runner and extension host for .NET.
 - [Nerdbank.GitVersioning][nbgv-link]: Version computation from git height.
+- [NuGet Login][nuget-login-link]: GitHub action that exchanges an OIDC token for a short-lived NuGet API key.
+- [Paths Filter][paths-filter-link]: GitHub action that filters jobs by changed paths.
 - [Polly][polly-link]: Resilience and transient-fault-handling library for .NET.
+- [Qodo][qodo-link]: AI code review service.
 - [Serilog][serilog-link]: Structured logging library for .NET.
+- [ShellCheck][shellcheck-link]: Shell script linter.
+- [shfmt][shfmt-link]: Shell script formatter.
+- [uv][uv-link]: Python package and project manager.
 - [xUnit.Net][xunit-link]: Test framework for .NET.
 
 ## License
@@ -130,19 +136,31 @@ Licensed under the [MIT License][license]\
 
 <!-- External -->
 
+[actionlint-link]: https://github.com/rhysd/actionlint
 [awesomeassertions-link]: https://awesomeassertions.org/
 [codecov-link]: https://about.codecov.io/
+[coderabbit-link]: https://www.coderabbit.ai/
+[copilot-link]: https://github.com/features/copilot
 [coverage-link]: https://app.codecov.io/gh/ptr727/Utilities
 [csharpier-link]: https://csharpier.com/
 [cspell-link]: https://cspell.org
 [dependabot-link]: https://github.com/dependabot
+[docker-link]: https://www.docker.com/
 [editorconfig-checker-link]: https://github.com/editorconfig-checker/editorconfig-checker
 [github-actions-link]: https://github.com/actions
+[github-cli-link]: https://cli.github.com/
 [husky-link]: https://alirezanet.github.io/Husky.Net/
+[logging-abstractions-link]: https://learn.microsoft.com/dotnet/core/extensions/logging
 [markdownlint-link]: https://github.com/DavidAnson/markdownlint-cli2
 [nbgv-link]: https://github.com/dotnet/Nerdbank.GitVersioning
+[nuget-login-link]: https://github.com/NuGet/login
+[paths-filter-link]: https://github.com/dorny/paths-filter
 [polly-link]: https://www.pollydocs.org/
-[resilience-link]: https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience
+[qodo-link]: https://www.qodo.ai/
+[resilience-link]: https://learn.microsoft.com/dotnet/core/resilience/http-resilience
 [serilog-link]: https://serilog.net/
-[testing-platform-link]: https://learn.microsoft.com/en-us/dotnet/core/testing/microsoft-testing-platform-intro
+[shellcheck-link]: https://www.shellcheck.net/
+[shfmt-link]: https://github.com/mvdan/sh
+[testing-platform-link]: https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-intro
+[uv-link]: https://docs.astral.sh/uv/
 [xunit-link]: https://xunit.net/
