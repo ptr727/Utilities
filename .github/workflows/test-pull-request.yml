@@ -55,7 +55,7 @@ jobs:
 
   validate:
     name: Validate job
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@084df0c44ee65d4b815617286f858f97d4274792 # 2.0.1642
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@27c9e5cfb52f0af44eb5d7cce17ed9de3fb59a71 # 2.0.1668
     permissions:
       contents: read
     # The tests run on both library target frameworks, so CI installs the .NET 10 runtime beside the global.json line.
@@ -74,7 +74,7 @@ jobs:
     name: Smoke build job
     needs: [changes]
     if: needs.changes.outputs.release == 'true' || github.event_name == 'workflow_dispatch'
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@084df0c44ee65d4b815617286f858f97d4274792 # 2.0.1642
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@27c9e5cfb52f0af44eb5d7cce17ed9de3fb59a71 # 2.0.1668
     permissions:
       contents: read
     with:
