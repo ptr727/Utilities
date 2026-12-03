@@ -19,7 +19,7 @@ dotnet format style --verify-no-changes --severity=info --verbosity=detailed
 dotnet test --coverage --coverage-output-format cobertura --results-directory ./coverage
 ```
 
-CI splits that run into one `Unit test job (.NET X.Y)` leg per line in `dotnet-versions`. Each leg adds `--framework netX.Y --project <project>` for every tracked `*Tests*.csproj` declaring that line. So one leg is reproduced locally with the same two arguments:
+CI splits that run into one `Unit test job (.NET X.Y)` leg per line in `dotnet-versions`. Each leg adds `--framework netX.Y --project "<project>"` for every tracked `*Tests*.csproj` declaring that line. So one leg is reproduced locally with the same two arguments:
 
 ```shell
 dotnet test --framework net10.0 --project UtilitiesTests/UtilitiesTests.csproj --coverage --coverage-output-format cobertura --results-directory ./coverage
