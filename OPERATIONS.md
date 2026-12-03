@@ -13,10 +13,16 @@ dotnet build "$PWD" --verbosity=diagnostic
 dotnet format style --verify-no-changes --severity=info --verbosity=detailed
 ```
 
-**Tests run on native Microsoft.Testing.Platform.** The .NET SDK has had no VSTest bridge since .NET 10. So the older `--collect:"XPlat Code Coverage"` form exits with zero tests ran rather than degrading, and it is not an alternative to reach for. This is the invocation, and it is the one CI runs:
+**Tests run on native Microsoft.Testing.Platform.** The .NET SDK has had no VSTest bridge since .NET 10. So the older `--collect:"XPlat Code Coverage"` form exits with zero tests ran rather than degrading, and it is not an alternative to reach for. This is the invocation, and it runs every test project under every target framework:
 
 ```shell
 dotnet test --coverage --coverage-output-format cobertura --results-directory ./coverage
+```
+
+CI splits that run into one `Unit test job (.NET X.Y)` leg per line in `dotnet-versions`. Each leg adds `--framework netX.Y --project <project>` for every tracked `*Tests*.csproj` declaring that line. So one leg is reproduced locally with the same two arguments:
+
+```shell
+dotnet test --framework net10.0 --project UtilitiesTests/UtilitiesTests.csproj --coverage --coverage-output-format cobertura --results-directory ./coverage
 ```
 
 The output filename is left at its default, a GUID basename, because pinning one name would give every test project in the solution the same path and the last to finish would overwrite the rest. CI prefixes each report with `coverage-` afterward, since the bare GUID name is one the Codecov finder does not match, and a report it cannot find is an upload that reports success having sent nothing.
