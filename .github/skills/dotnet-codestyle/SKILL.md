@@ -127,9 +127,9 @@ Shared MSBuild configuration is centralized at the repository root, never duplic
   sets a singular `TargetFramework`, the multi-targeted `.csproj` clears it, since a singular value
   wins and builds one framework only. Its test projects run each framework under that framework's
   own runtime. So the repository passes the hub's `validate-task.yml` a `dotnet-versions` input
-  naming every line, the `global.json` line first, such as `'["11.0", "10.0"]'`. That installs
-  each line beside the selected one in the one unit-test job. An entry leading with another line
-  fails the run.
+  naming every line, the `global.json` line first, such as `'["11.0", "10.0"]'`. Each line then
+  runs as its own unit-test leg, with every line installed beside the selected one. An entry
+  leading with another line fails the run.
 
   A developer host now needs a release SDK on the repository's line, 10.0.x for the fleet default
   today. A host holding only another major, or only a 10.0 preview, fails with a clear error. It
