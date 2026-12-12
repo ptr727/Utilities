@@ -32,7 +32,7 @@ jobs:
   # Single source of the release-gate decision, publish or not and stable or not, reused by every job below.
   plan:
     name: Plan release job
-    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@5020c1638fdbc45d6e3f5f6d0649492304144d60 # 2.0.1711
+    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@57f55858b48da1c538da5b2b00cae08404b6b1d0 # 2.0.1724
     with:
       event_name: ${{ github.event_name }}
       actor: ${{ github.actor }}
@@ -43,7 +43,7 @@ jobs:
     name: Validate job
     needs: [plan]
     if: ${{ needs.plan.outputs.publish == 'true' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@5020c1638fdbc45d6e3f5f6d0649492304144d60 # 2.0.1711
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@57f55858b48da1c538da5b2b00cae08404b6b1d0 # 2.0.1724
     # The tests run on both library target frameworks, so CI installs the .NET 10 runtime beside the global.json line.
     with:
       dotnet-versions: '["11.0", "10.0"]'
@@ -62,7 +62,7 @@ jobs:
     name: Publish project release job
     needs: [plan, validate]
     if: ${{ needs.plan.outputs.publish == 'true' && needs.validate.result == 'success' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@5020c1638fdbc45d6e3f5f6d0649492304144d60 # 2.0.1711
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@57f55858b48da1c538da5b2b00cae08404b6b1d0 # 2.0.1724
     permissions:
       contents: write
       actions: write
