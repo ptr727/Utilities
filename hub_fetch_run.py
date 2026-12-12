@@ -6,6 +6,12 @@ CI (this repo's own, and the hub's) is the backstop for a change that lands brok
 A fetch failure fails the caller loudly rather than silently skipping the gate it guards.
 The script runs as `uv run --no-project --script`.
 The packages its PEP 723 block declares therefore resolve, beside the data files it reads, which are fetched from the same ref.
+The script gets this process's whole environment, `GH_TOKEN` and `GITHUB_TOKEN` included, by design.
+It is hub-authored, and it and the packages it declares run as the same user as this process.
+That user can already read the stored `gh` credential, or the tokens in this process's own environment.
+So stripping the tokens from the script's environment would protect nothing.
+A fetched script can call GitHub, as `repo_gate.py`'s `sha-pin` check does through `gh`.
+On a host that authenticates by token alone, a scrubbed environment would leave such a script no credential.
 Usage: hub_fetch_run.py <hub-relative-path> [script-args...]
 Example: hub_fetch_run.py .github/actions/prose-gate/prose_lint.py --diff-commit -- <paths>
 On SIGINT or SIGTERM it stops its direct child, the `uv run` that runs the script. It then removes the fetched tree and re-raises the signal.
@@ -134,6 +140,12 @@ def stop(child: subprocess.Popen[bytes]) -> None:
     The handler passes over a second Ctrl-C.
     So a child ignoring SIGTERM would otherwise hold this process and its fetched tree forever.
     The kill reaches `child` alone, which is `uv run` rather than the script it started.
+    That launcher-only bound is chosen, per CODESTYLE.md's rule for stopping a child.
+    On POSIX, a script this runs is hub content held to the fleet signal rule, so SIGTERM starts its exit.
+    On Windows, `terminate()` ends `uv run` alone, so the script runs on unless a Ctrl-C reached it too.
+    On POSIX, one still cleaning up when the kill lands keeps running unattended after the fetched tree is removed.
+    A process group of the child's own would leave it outside the group a terminal's Ctrl-C reaches.
+    On Windows, `os.killpg` is POSIX-only, so a group kill there would need a different mechanism.
     """
     child.terminate()
     try:
@@ -218,7 +230,11 @@ def on_signal(signum: int, frame: FrameType | None) -> None:
 
 
 def run(argv: list[str]) -> int | signal.Signals:
-    """Run main, returning its status, or the signal that interrupted it once its cleanup ran."""
+    """Run main, returning its status, or the signal that interrupted it once its cleanup ran.
+
+    Each interrupt write can reach a pipe whose reader the same signal ended.
+    So each has a suppression of its own, and one failing skips no other.
+    """
     signal.signal(signal.SIGTERM, on_signal)
     # A SIGINT inherited as ignored, as a background child's is, stays ignored.
     if signal.getsignal(signal.SIGINT) is signal.default_int_handler:
@@ -227,20 +243,26 @@ def run(argv: list[str]) -> int | signal.Signals:
         return main(argv)
     except KeyboardInterrupt:
         signum = signal.Signals(received[-1] if received else signal.SIGINT)
-        print(f"hub_fetch_run: interrupted by {signum.name}.", file=sys.stderr)
+        with contextlib.suppress(OSError):
+            sys.stdout.flush()
+        with contextlib.suppress(OSError):
+            print(f"hub_fetch_run: interrupted by {signum.name}.", file=sys.stderr)
+        with contextlib.suppress(OSError):
+            sys.stderr.flush()
         return signum
 
 
 def reraise(signum: signal.Signals) -> None:
-    """End this process by `signum`, so a caller sees the signal rather than an exit status."""
-    with contextlib.suppress(OSError):
-        sys.stdout.flush()
-        sys.stderr.flush()
+    """End this process by `signum`, so a caller sees the signal rather than an exit status.
+
+    Where the signal does not end it, as on Windows or as PID 1, it leaves through `os._exit`.
+    A normal exit's shutdown flush would retry a write `run` gave up on, and exit 120.
+    """
     if sys.platform == "win32":
-        sys.exit(130)
+        os._exit(130)
     signal.signal(signum, signal.SIG_DFL)
     os.kill(os.getpid(), signum)
-    sys.exit(128 + signum)
+    os._exit(128 + signum)
 
 
 if __name__ == "__main__":
