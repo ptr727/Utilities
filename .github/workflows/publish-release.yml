@@ -1,5 +1,6 @@
 name: Publish project release action
 
+# Publishing model: bot-push.
 # Publisher for this repository, wiring its one target, the NuGet package, into the reusable release chain.
 # A human pull request merge never auto-publishes, so a release is a deliberate dispatch or a bot merge to main that touches a shipped input.
 # The plan job computes that gate once, and only the codegen App or Dependabot actor qualifies on a push.
@@ -32,7 +33,7 @@ jobs:
   # Single source of the release-gate decision, publish or not and stable or not, reused by every job below.
   plan:
     name: Plan release job
-    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@f30e41081927241ce3a01011c323db23ae5f1cb1 # 2.0.1752
+    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@417a4aef12d2780c7e92d8663422ce12009f0042 # 2.0.1828
     with:
       event_name: ${{ github.event_name }}
       actor: ${{ github.actor }}
@@ -43,7 +44,7 @@ jobs:
     name: Validate job
     needs: [plan]
     if: ${{ needs.plan.outputs.publish == 'true' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@f30e41081927241ce3a01011c323db23ae5f1cb1 # 2.0.1752
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@417a4aef12d2780c7e92d8663422ce12009f0042 # 2.0.1828
     # The tests run on both library target frameworks, so CI installs the .NET 10 runtime beside the global.json line.
     with:
       dotnet-versions: '["11.0", "10.0"]'
@@ -62,7 +63,7 @@ jobs:
     name: Publish project release job
     needs: [plan, validate]
     if: ${{ needs.plan.outputs.publish == 'true' && needs.validate.result == 'success' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@f30e41081927241ce3a01011c323db23ae5f1cb1 # 2.0.1752
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@417a4aef12d2780c7e92d8663422ce12009f0042 # 2.0.1828
     permissions:
       contents: write
       actions: write

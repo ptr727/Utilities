@@ -16,6 +16,8 @@ Some useful and not so useful C# .NET utility classes.
 
 ### Releases <!-- omit from toc -->
 
+A release is published when an automated dependency or code-generation update to a shipped input reaches `main`, or on demand. A human merge publishes nothing.
+
 [![GitHub Release][releaseversion-shield]][releases-link]\
 [![GitHub Pre-Release][prereleaseversion-shield]][releases-link]\
 [![NuGet Release][nugetreleaseversion-shield]][nuget-link]
