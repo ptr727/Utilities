@@ -62,6 +62,7 @@ public static class Download
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A tuple containing success status, size, and modified time.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="uri"/> is null.</exception>
+    /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
     public static async Task<(bool Success, long Size, DateTime ModifiedTime)> GetContentInfoAsync(
         Uri uri,
         CancellationToken cancellationToken = default
@@ -81,7 +82,7 @@ public static class Download
                 ?? DateTime.MinValue;
             return (true, size, modifiedTime);
         }
-        catch (Exception e) when (Log.LogAndHandle(e))
+        catch (Exception e) when (Log.LogAndHandleUnlessCancelled(e, cancellationToken))
         {
             return (false, 0, DateTime.MinValue);
         }
@@ -132,6 +133,7 @@ public static class Download
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>True if successful, false otherwise.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="uri"/> or <paramref name="fileName"/> is null.</exception>
+    /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
     public static async Task<bool> DownloadFileAsync(
         Uri uri,
         string fileName,
@@ -166,7 +168,7 @@ public static class Download
                 }
             }
         }
-        catch (Exception e) when (Log.LogAndHandle(e))
+        catch (Exception e) when (Log.LogAndHandleUnlessCancelled(e, cancellationToken))
         {
             return false;
         }
@@ -205,6 +207,7 @@ public static class Download
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A tuple containing success status and the downloaded string.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="uri"/> is null.</exception>
+    /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> is cancelled.</exception>
     public static async Task<(bool Success, string Value)> DownloadStringAsync(
         Uri uri,
         CancellationToken cancellationToken = default
@@ -219,7 +222,7 @@ public static class Download
                 .ConfigureAwait(false);
             return (true, value);
         }
-        catch (Exception e) when (Log.LogAndHandle(e))
+        catch (Exception e) when (Log.LogAndHandleUnlessCancelled(e, cancellationToken))
         {
             return (false, string.Empty);
         }
