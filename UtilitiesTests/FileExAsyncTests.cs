@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace ptr727.Utilities.Tests;
 
 /// <summary>
@@ -292,17 +294,102 @@ public class FileExAsyncTests
             FileEx.Options.RetryCount = 3;
             FileEx.Options.RetryWaitTime = 30;
             cts.CancelAfter(TimeSpan.FromMilliseconds(200));
+            Stopwatch watch = Stopwatch.StartNew();
 
             _ = await FluentActions
                 .Awaiting(() => FileEx.DeleteDirectoryAsync(tempDir, cts.Token))
                 .Should()
                 .ThrowAsync<OperationCanceledException>();
+
+            _ = watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(20));
+            _ = Directory.Exists(tempDir).Should().BeTrue();
         }
         finally
         {
             FileEx.Options.RetryCount = retryCount;
             FileEx.Options.RetryWaitTime = retryWaitTime;
             Directory.Delete(tempDir, true);
+        }
+    }
+
+    [Fact]
+    public async Task AsyncMethods_CancelledThroughOptions_ThrowWithoutTouchingFiles()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}");
+        _ = Directory.CreateDirectory(tempDir);
+        string tempFile = Path.Combine(tempDir, "file.txt");
+        await File.WriteAllTextAsync(tempFile, "x", TestContext.Current.CancellationToken);
+        CancellationToken original = FileEx.Options.Cancel;
+        using CancellationTokenSource cts = new();
+        await cts.CancelAsync();
+
+        try
+        {
+            FileEx.Options.Cancel = cts.Token;
+
+            _ = await FluentActions
+                .Awaiting(() => FileEx.DeleteDirectoryAsync(tempDir))
+                .Should()
+                .ThrowAsync<OperationCanceledException>();
+            _ = await FluentActions
+                .Awaiting(() => FileEx.DeleteInsideDirectoryAsync(tempDir))
+                .Should()
+                .ThrowAsync<OperationCanceledException>();
+            _ = await FluentActions
+                .Awaiting(() => FileEx.RenameFileAsync(tempFile, tempFile + ".new"))
+                .Should()
+                .ThrowAsync<OperationCanceledException>();
+            _ = await FluentActions
+                .Awaiting(() => FileEx.RenameFolderAsync(tempDir, tempDir + "New"))
+                .Should()
+                .ThrowAsync<OperationCanceledException>();
+            _ = await FluentActions
+                .Awaiting(() => FileEx.CreateRandomFilledFileAsync(tempFile + ".rnd", 1024))
+                .Should()
+                .ThrowAsync<OperationCanceledException>();
+
+            _ = File.Exists(tempFile).Should().BeTrue();
+            _ = File.Exists(tempFile + ".rnd").Should().BeFalse();
+        }
+        finally
+        {
+            FileEx.Options.Cancel = original;
+            Directory.Delete(tempDir, true);
+        }
+    }
+
+    [Fact]
+    public async Task CreateRandomFilledFileAsync_CancelledToken_ThrowsWithoutCreatingFile()
+    {
+        string tempFile = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}");
+        using CancellationTokenSource cts = new();
+        await cts.CancelAsync();
+
+        _ = await FluentActions
+            .Awaiting(() => FileEx.CreateRandomFilledFileAsync(tempFile, 0, cts.Token))
+            .Should()
+            .ThrowAsync<OperationCanceledException>();
+        _ = File.Exists(tempFile).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task DeleteInsideDirectoryAsync_CancelledTokenOnEmptyDirectory_Throws()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}");
+        _ = Directory.CreateDirectory(tempDir);
+        using CancellationTokenSource cts = new();
+        await cts.CancelAsync();
+
+        try
+        {
+            _ = await FluentActions
+                .Awaiting(() => FileEx.DeleteInsideDirectoryAsync(tempDir, cts.Token))
+                .Should()
+                .ThrowAsync<OperationCanceledException>();
+        }
+        finally
+        {
+            Directory.Delete(tempDir);
         }
     }
 

@@ -27,7 +27,7 @@ A release is published when an automated dependency or code-generation update to
 **Version: 4.3**:
 
 - Changed the asynchronous `Download` methods to throw `OperationCanceledException` when the caller's token is cancelled, instead of logging an error and returning failure.
-- Changed the retrying asynchronous `FileEx` methods to throw `OperationCanceledException` on every cancellation, instead of returning failure when it is seen outside the retry delay.
+- Changed the asynchronous `FileEx` methods to throw `OperationCanceledException` on every cancellation, instead of returning failure.
 
 See [Release History](./HISTORY.md) for complete release notes and older versions.
 
