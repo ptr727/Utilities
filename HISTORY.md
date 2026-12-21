@@ -4,6 +4,8 @@ Some useful and not so useful C# .NET utility classes.
 
 ## Release History
 
+- v4.3:
+  - Changed `Download.GetContentInfoAsync()`, `DownloadFileAsync()`, and `DownloadStringAsync()` to throw `OperationCanceledException` when the caller's token is cancelled. They previously logged the cancellation at error level and returned failure. A request that times out in the `HttpClient` while the caller's token is not cancelled is still logged and returned as failure. The synchronous methods are unchanged. Callers that treated a `false` result as the cancellation signal must catch the exception instead.
 - v4.2:
   - Added a .NET 11.0 build of the package beside the .NET 10.0 one, and the package now carries one assembly per target framework. A .NET 11 consumer gets the build compiled as C# 15 against the .NET 11 libraries and analyzers. A .NET 10 consumer keeps the C# 14 build it had, and the public API is the same on both.
   - Moved the build to the .NET 11 SDK. The tests now run once per target framework, so each packaged assembly is exercised on its own runtime.
