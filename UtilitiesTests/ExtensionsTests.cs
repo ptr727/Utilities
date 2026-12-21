@@ -114,6 +114,61 @@ public class ExtensionsTests
     }
 
     [Fact]
+    public void LoggerExtension_LogAndHandleUnlessCancelled_CallerCancelled_ShouldPropagateUnlogged()
+    {
+        CapturingLogger logger = new();
+        using CancellationTokenSource cts = new();
+        cts.Cancel();
+
+        bool result = logger.LogAndHandleUnlessCancelled(
+            new OperationCanceledException(cts.Token),
+            cts.Token
+        );
+
+        _ = result.Should().BeFalse();
+        _ = logger.ErrorCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task LoggerExtension_LogAndHandleUnlessCancelled_RequestTimeout_ShouldLogAndHandle()
+    {
+        using LoopbackServer server = new();
+        CapturingLogger logger = new();
+        using HttpClient client = new() { Timeout = TimeSpan.FromMilliseconds(250) };
+        using CancellationTokenSource cts = new();
+
+        TaskCanceledException timeout = (
+            await FluentActions
+                .Awaiting(() => client.GetStringAsync(server.SlowUri, cts.Token))
+                .Should()
+                .ThrowAsync<TaskCanceledException>()
+        ).Which;
+        _ = timeout.InnerException.Should().BeOfType<TimeoutException>();
+        _ = cts.Token.IsCancellationRequested.Should().BeFalse();
+
+        bool result = logger.LogAndHandleUnlessCancelled(timeout, cts.Token);
+
+        _ = result.Should().BeTrue();
+        _ = logger.ErrorCount.Should().Be(1);
+    }
+
+    [Fact]
+    public void LoggerExtension_LogAndHandleUnlessCancelled_OtherException_ShouldLogAndHandle()
+    {
+        CapturingLogger logger = new();
+        using CancellationTokenSource cts = new();
+        cts.Cancel();
+
+        bool result = logger.LogAndHandleUnlessCancelled(
+            new InvalidOperationException("Test"),
+            cts.Token
+        );
+
+        _ = result.Should().BeTrue();
+        _ = logger.ErrorCount.Should().Be(1);
+    }
+
+    [Fact]
     public void LoggerExtension_LogAndPropagate_ShouldReturnFalse()
     {
         ILogger logger = NullLogger.Instance;
@@ -284,4 +339,28 @@ public class ExtensionsTests
     }
 
     #endregion
+
+    private sealed class CapturingLogger : ILogger
+    {
+        public int ErrorCount { get; private set; }
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter
+        )
+        {
+            if (logLevel == LogLevel.Error)
+            {
+                ErrorCount++;
+            }
+        }
+    }
 }

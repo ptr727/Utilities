@@ -24,9 +24,9 @@ A release is published when an automated dependency or code-generation update to
 
 ### Release Notes <!-- omit from toc -->
 
-**Version: 4.2**:
+**Version: 4.3**:
 
-- Added a .NET 11.0 build of the package beside the .NET 10.0 one. A .NET 11 consumer gets the C# 15 build, and a .NET 10 consumer keeps the build it had. The public API is the same on both.
+- Changed the asynchronous `Download` methods to throw `OperationCanceledException` when the caller's token is cancelled, instead of logging an error and returning failure.
 
 See [Release History](./HISTORY.md) for complete release notes and older versions.
 

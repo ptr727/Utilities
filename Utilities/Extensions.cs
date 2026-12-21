@@ -97,6 +97,23 @@ internal static partial class LogExtensions
             logger.LogCatchException(function, exception);
             return true;
         }
+
+        /// <summary>
+        /// Logs and handles an exception unless it is a cancellation of the caller's token.
+        /// </summary>
+        /// <param name="exception">The exception to log.</param>
+        /// <param name="cancellationToken">The caller's cancellation token.</param>
+        /// <param name="function">The function name (automatically captured).</param>
+        /// <returns>False for an <see cref="OperationCanceledException"/> while the token is cancelled, otherwise true.</returns>
+        internal bool LogAndHandleUnlessCancelled(
+            Exception exception,
+            CancellationToken cancellationToken,
+            [CallerMemberName] string function = "unknown"
+        ) =>
+            (
+                exception is not OperationCanceledException
+                || !cancellationToken.IsCancellationRequested
+            ) && logger.LogAndHandle(exception, function);
     }
 
     [LoggerMessage(Message = "Exception in {Function}", Level = LogLevel.Error)]

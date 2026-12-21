@@ -195,13 +195,8 @@ public class DownloadAsyncTests
         _ = server.RequestCount.Should().Be(2);
     }
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Reliability",
-        "CA2007:Consider calling ConfigureAwait on the awaited task",
-        Justification = "xUnit1030 forbids ConfigureAwait in a test method, and the request has to be started before it is cancelled."
-    )]
     [Fact]
-    public async Task DownloadAsync_WithCancellation_ShouldRespectCancellation()
+    public async Task DownloadAsync_WithCancellation_ShouldReturnPromptly()
     {
         using LoopbackServer server = new();
         using CancellationTokenSource cts = new();
@@ -212,7 +207,6 @@ public class DownloadAsyncTests
         );
 
         // Cancelling only once the server holds the request proves the route was reached.
-        // Any other failure would produce the same false result and prove nothing.
         await server.SlowRequestStarted.WaitAsync(
             s_signalTimeout,
             TestContext.Current.CancellationToken
@@ -220,13 +214,107 @@ public class DownloadAsyncTests
         long startedAt = Stopwatch.GetTimestamp();
         await cts.CancelAsync();
 
-        (bool success, string _) = await download;
+        _ = await FluentActions
+            .Awaiting(() => download)
+            .Should()
+            .ThrowAsync<OperationCanceledException>();
         TimeSpan elapsed = Stopwatch.GetElapsedTime(startedAt);
-
-        _ = success.Should().BeFalse();
 
         // Returning far inside the route's own delay separates a cancelled request from a served one.
         _ = elapsed.Should().BeLessThan(LoopbackServer.SlowResponseDelay / 2);
+    }
+
+    [Fact]
+    public async Task GetContentInfoAsync_WhenTheCallerCancels_ShouldThrowOperationCanceled()
+    {
+        using LoopbackServer server = new();
+        using CancellationTokenSource cts = new();
+
+        Task<(bool Success, long Size, DateTime ModifiedTime)> download =
+            Download.GetContentInfoAsync(server.SlowUri, cts.Token);
+
+        await server.SlowRequestStarted.WaitAsync(
+            s_signalTimeout,
+            TestContext.Current.CancellationToken
+        );
+        await cts.CancelAsync();
+        AwesomeAssertions.Specialized.ExceptionAssertions<OperationCanceledException> thrown =
+            await FluentActions
+                .Awaiting(() => download)
+                .Should()
+                .ThrowAsync<OperationCanceledException>();
+        _ = thrown.Which.CancellationToken.Should().Be(cts.Token);
+    }
+
+    [Fact]
+    public async Task DownloadStringAsync_WhenTheCallerCancels_ShouldThrowOperationCanceled()
+    {
+        using LoopbackServer server = new();
+        using CancellationTokenSource cts = new();
+
+        Task<(bool Success, string Value)> download = Download.DownloadStringAsync(
+            server.SlowUri,
+            cts.Token
+        );
+
+        await server.SlowRequestStarted.WaitAsync(
+            s_signalTimeout,
+            TestContext.Current.CancellationToken
+        );
+        await cts.CancelAsync();
+        AwesomeAssertions.Specialized.ExceptionAssertions<OperationCanceledException> thrown =
+            await FluentActions
+                .Awaiting(() => download)
+                .Should()
+                .ThrowAsync<OperationCanceledException>();
+        _ = thrown.Which.CancellationToken.Should().Be(cts.Token);
+    }
+
+    [Fact]
+    public async Task DownloadFileAsync_WhenTheCallerCancels_ShouldThrowOperationCanceled()
+    {
+        using LoopbackServer server = new();
+        using CancellationTokenSource cts = new();
+        string tempFile = Path.GetTempFileName();
+
+        try
+        {
+            Task<bool> download = Download.DownloadFileAsync(server.SlowUri, tempFile, cts.Token);
+
+            await server.SlowRequestStarted.WaitAsync(
+                s_signalTimeout,
+                TestContext.Current.CancellationToken
+            );
+            await cts.CancelAsync();
+            AwesomeAssertions.Specialized.ExceptionAssertions<OperationCanceledException> thrown =
+                await FluentActions
+                    .Awaiting(() => download)
+                    .Should()
+                    .ThrowAsync<OperationCanceledException>();
+            _ = thrown.Which.CancellationToken.Should().Be(cts.Token);
+        }
+        finally
+        {
+            if (File.Exists(tempFile))
+            {
+                File.Delete(tempFile);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task DownloadAsync_WithAnAlreadyCancelledToken_ShouldThrowOperationCanceled()
+    {
+        using LoopbackServer server = new();
+        using CancellationTokenSource cts = new();
+        await cts.CancelAsync();
+
+        _ = await FluentActions
+            .Awaiting(() => Download.DownloadStringAsync(server.OkUri, cts.Token))
+            .Should()
+            .ThrowAsync<OperationCanceledException>();
+
+        _ = server.RequestCount.Should().Be(0);
     }
 
     [Fact]
