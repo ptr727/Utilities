@@ -359,6 +359,27 @@ public class FileExAsyncTests
     }
 
     [Fact]
+    public async Task DeleteFileAsync_CancelledTokenInTestNoModify_Throws()
+    {
+        using CancellationTokenSource cts = new();
+        await cts.CancelAsync();
+
+        try
+        {
+            FileEx.Options.TestNoModify = true;
+
+            _ = await FluentActions
+                .Awaiting(() => FileEx.DeleteFileAsync("unused.tmp", cts.Token))
+                .Should()
+                .ThrowAsync<OperationCanceledException>();
+        }
+        finally
+        {
+            FileEx.Options.TestNoModify = false;
+        }
+    }
+
+    [Fact]
     public async Task CreateRandomFilledFileAsync_CancelledToken_ThrowsWithoutCreatingFile()
     {
         string tempFile = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}");

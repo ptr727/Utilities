@@ -86,6 +86,7 @@ public static class FileEx
         CancellationToken cancellationToken = default
     )
     {
+        ThrowIfCancelled(cancellationToken);
         if (Options.TestNoModify)
         {
             return true;
@@ -186,6 +187,7 @@ public static class FileEx
         CancellationToken cancellationToken = default
     )
     {
+        ThrowIfCancelled(cancellationToken);
         if (Options.TestNoModify)
         {
             return true;
@@ -359,6 +361,7 @@ public static class FileEx
         CancellationToken cancellationToken = default
     )
     {
+        ThrowIfCancelled(cancellationToken);
         if (Options.TestNoModify)
         {
             return true;
@@ -502,6 +505,7 @@ public static class FileEx
         CancellationToken cancellationToken = default
     )
     {
+        ThrowIfCancelled(cancellationToken);
         if (Options.TestNoModify)
         {
             return true;
@@ -762,6 +766,7 @@ public static class FileEx
         CancellationToken cancellationToken = default
     )
     {
+        ThrowIfCancelled(cancellationToken);
         using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(
             Options.Cancel,
             cancellationToken
@@ -1181,6 +1186,10 @@ public static class FileEx
         CancellationToken cancellationToken = default
     )
     {
+        using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(
+            Options.Cancel,
+            cancellationToken
+        );
         ThrowIfCancelled(cancellationToken);
         try
         {
@@ -1206,10 +1215,7 @@ public static class FileEx
                     rand.NextBytes(buffer);
                     long writeSize = Math.Min(remaining, Convert.ToInt64(buffer.Length));
                     await stream
-                        .WriteAsync(
-                            buffer.AsMemory(0, Convert.ToInt32(writeSize)),
-                            cancellationToken
-                        )
+                        .WriteAsync(buffer.AsMemory(0, Convert.ToInt32(writeSize)), linked.Token)
                         .ConfigureAwait(false);
                     remaining -= writeSize;
                 }
