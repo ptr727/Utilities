@@ -520,7 +520,7 @@ public static class FileEx
             {
                 if (Directory.Exists(newName))
                 {
-                    _ = await DeleteDirectoryAsync(newName, true, linked.Token)
+                    _ = await DeleteDirectoryAsync(newName, true, cancellationToken)
                         .ConfigureAwait(false);
                 }
 
@@ -1202,6 +1202,7 @@ public static class FileEx
                 long remaining = size;
                 while (remaining > 0)
                 {
+                    ThrowIfCancelled(cancellationToken);
                     rand.NextBytes(buffer);
                     long writeSize = Math.Min(remaining, Convert.ToInt64(buffer.Length));
                     await stream
