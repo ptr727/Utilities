@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace ptr727.Utilities.Tests;
 
+[Collection("FileExOptions")]
 public class FileTests
 {
     [Theory]

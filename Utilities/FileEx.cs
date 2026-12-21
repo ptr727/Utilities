@@ -84,13 +84,14 @@ public static class FileEx
             return true;
         }
 
+        using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(
+            Options.Cancel,
+            cancellationToken
+        );
         bool result = false;
         for (int retryCount = 0; retryCount < Options.RetryCount; retryCount++)
         {
-            if (Options.Cancel.IsCancellationRequested || cancellationToken.IsCancellationRequested)
-            {
-                break;
-            }
+            linked.Token.ThrowIfCancellationRequested();
 
             try
             {
@@ -105,10 +106,9 @@ public static class FileEx
             catch (IOException e) when (Log.LogAndHandle(e))
             {
                 Log.LogDeletingFile(retryCount, Options.RetryCount, fileName);
-                await Task.Delay(Options.RetryWaitTime * 1000, cancellationToken)
-                    .ConfigureAwait(false);
+                await Task.Delay(Options.RetryWaitTime * 1000, linked.Token).ConfigureAwait(false);
             }
-            catch (Exception e) when (Log.LogAndHandle(e))
+            catch (Exception e) when (e is not OperationCanceledException && Log.LogAndHandle(e))
             {
                 break;
             }
@@ -183,13 +183,14 @@ public static class FileEx
             return true;
         }
 
+        using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(
+            Options.Cancel,
+            cancellationToken
+        );
         bool result = false;
         for (int retryCount = 0; retryCount < Options.RetryCount; retryCount++)
         {
-            if (Options.Cancel.IsCancellationRequested || cancellationToken.IsCancellationRequested)
-            {
-                break;
-            }
+            linked.Token.ThrowIfCancellationRequested();
 
             try
             {
@@ -204,10 +205,9 @@ public static class FileEx
             catch (IOException e) when (Log.LogAndHandle(e))
             {
                 Log.LogDeletingDirectory(retryCount, Options.RetryCount, directory);
-                await Task.Delay(Options.RetryWaitTime * 1000, cancellationToken)
-                    .ConfigureAwait(false);
+                await Task.Delay(Options.RetryWaitTime * 1000, linked.Token).ConfigureAwait(false);
             }
-            catch (Exception e) when (Log.LogAndHandle(e))
+            catch (Exception e) when (e is not OperationCanceledException && Log.LogAndHandle(e))
             {
                 break;
             }
@@ -370,13 +370,14 @@ public static class FileEx
             return false;
         }
 
+        using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(
+            Options.Cancel,
+            cancellationToken
+        );
         bool result = false;
         for (int retryCount = 0; retryCount < Options.RetryCount; retryCount++)
         {
-            if (Options.Cancel.IsCancellationRequested || cancellationToken.IsCancellationRequested)
-            {
-                break;
-            }
+            linked.Token.ThrowIfCancellationRequested();
 
             try
             {
@@ -412,10 +413,9 @@ public static class FileEx
                     Log.LogRenaming(retryCount, Options.RetryCount, originalName, newName);
                 }
 
-                await Task.Delay(Options.RetryWaitTime * 1000, cancellationToken)
-                    .ConfigureAwait(false);
+                await Task.Delay(Options.RetryWaitTime * 1000, linked.Token).ConfigureAwait(false);
             }
-            catch (Exception e) when (Log.LogAndHandle(e))
+            catch (Exception e) when (e is not OperationCanceledException && Log.LogAndHandle(e))
             {
                 break;
             }
@@ -497,19 +497,20 @@ public static class FileEx
             return true;
         }
 
+        using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(
+            Options.Cancel,
+            cancellationToken
+        );
         bool result = false;
         for (int retryCount = 0; retryCount < Options.RetryCount; retryCount++)
         {
-            if (Options.Cancel.IsCancellationRequested || cancellationToken.IsCancellationRequested)
-            {
-                break;
-            }
+            linked.Token.ThrowIfCancellationRequested();
 
             try
             {
                 if (Directory.Exists(newName))
                 {
-                    _ = await DeleteDirectoryAsync(newName, true, cancellationToken)
+                    _ = await DeleteDirectoryAsync(newName, true, linked.Token)
                         .ConfigureAwait(false);
                 }
 
@@ -526,10 +527,9 @@ public static class FileEx
             {
                 // Retry
                 Log.LogRenaming(retryCount, Options.RetryCount, originalName, newName);
-                await Task.Delay(Options.RetryWaitTime * 1000, cancellationToken)
-                    .ConfigureAwait(false);
+                await Task.Delay(Options.RetryWaitTime * 1000, linked.Token).ConfigureAwait(false);
             }
-            catch (Exception e) when (Log.LogAndHandle(e))
+            catch (Exception e) when (e is not OperationCanceledException && Log.LogAndHandle(e))
             {
                 break;
             }
@@ -749,13 +749,14 @@ public static class FileEx
         CancellationToken cancellationToken = default
     )
     {
+        using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(
+            Options.Cancel,
+            cancellationToken
+        );
         bool result = false;
         for (int retryCount = 0; retryCount < Options.RetryCount; retryCount++)
         {
-            if (Options.Cancel.IsCancellationRequested || cancellationToken.IsCancellationRequested)
-            {
-                break;
-            }
+            linked.Token.ThrowIfCancellationRequested();
 
             // Try to access the file
             try
@@ -776,10 +777,9 @@ public static class FileEx
             {
                 // Retry
                 Log.LogWaitingForReadable(retryCount, Options.RetryCount, fileName);
-                await Task.Delay(Options.RetryWaitTime * 1000, cancellationToken)
-                    .ConfigureAwait(false);
+                await Task.Delay(Options.RetryWaitTime * 1000, linked.Token).ConfigureAwait(false);
             }
-            catch (Exception e) when (Log.LogAndHandle(e))
+            catch (Exception e) when (e is not OperationCanceledException && Log.LogAndHandle(e))
             {
                 break;
             }
@@ -1199,7 +1199,7 @@ public static class FileEx
                 }
             }
         }
-        catch (Exception e) when (Log.LogAndHandle(e))
+        catch (Exception e) when (e is not OperationCanceledException && Log.LogAndHandle(e))
         {
             return false;
         }
