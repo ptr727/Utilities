@@ -4,7 +4,7 @@ Some useful and not so useful C# .NET utility classes.
 
 ## Release History
 
-- v4.3.N (the next 4.3 patch after 4.3.2):
+- v4.3 (patches after 4.3.2):
   - Changed the asynchronous `FileEx` methods that take a token (`DeleteFileAsync()`, `DeleteDirectoryAsync()`, `DeleteInsideDirectoryAsync()`, `RenameFileAsync()`, `RenameFolderAsync()`, `WaitFileReadableAsync()`, and `CreateRandomFilledFileAsync()`) to throw `OperationCanceledException` on every cancellation. This covers the caller's token and `FileEx.Options.Cancel`, seen before the call, during a retry delay, or inside the call. Previously a cancellation seen before the call returned `false`, as did one inside the call, and a caller's token cancelled during a retry delay threw. Ordinary I/O failure still returns `false`. The synchronous methods are unchanged. Callers that treated a `false` result as the cancellation signal must catch the exception instead.
 - v4.3:
   - Changed `Download.GetContentInfoAsync()`, `DownloadFileAsync()`, and `DownloadStringAsync()` to throw `OperationCanceledException` when the caller's token is cancelled. They previously logged the cancellation at error level and returned failure. A request that times out in the `HttpClient` while the caller's token is not cancelled is still logged and returned as failure. The synchronous methods are unchanged. Callers that treated a `false` result as the cancellation signal must catch the exception instead.
