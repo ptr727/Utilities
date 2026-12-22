@@ -20,6 +20,12 @@ public static class FileEx
     /// </summary>
     public static readonly FileExOptions Options = new();
 
+    private static void ThrowIfCancelled(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Options.Cancel.ThrowIfCancellationRequested();
+    }
+
     /// <summary>
     /// Deletes a file with retry logic in case of failure.
     /// </summary>
@@ -74,23 +80,26 @@ public static class FileEx
     /// <param name="fileName">The file to delete.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>True if successful, false otherwise.</returns>
+    /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> or <see cref="FileExOptions.Cancel"/> is cancelled.</exception>
     public static async Task<bool> DeleteFileAsync(
         string fileName,
         CancellationToken cancellationToken = default
     )
     {
+        ThrowIfCancelled(cancellationToken);
         if (Options.TestNoModify)
         {
             return true;
         }
 
+        using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(
+            Options.Cancel,
+            cancellationToken
+        );
         bool result = false;
         for (int retryCount = 0; retryCount < Options.RetryCount; retryCount++)
         {
-            if (Options.Cancel.IsCancellationRequested || cancellationToken.IsCancellationRequested)
-            {
-                break;
-            }
+            ThrowIfCancelled(cancellationToken);
 
             try
             {
@@ -105,10 +114,9 @@ public static class FileEx
             catch (IOException e) when (Log.LogAndHandle(e))
             {
                 Log.LogDeletingFile(retryCount, Options.RetryCount, fileName);
-                await Task.Delay(Options.RetryWaitTime * 1000, cancellationToken)
-                    .ConfigureAwait(false);
+                await Task.Delay(Options.RetryWaitTime * 1000, linked.Token).ConfigureAwait(false);
             }
-            catch (Exception e) when (Log.LogAndHandle(e))
+            catch (Exception e) when (e is not OperationCanceledException && Log.LogAndHandle(e))
             {
                 break;
             }
@@ -173,23 +181,26 @@ public static class FileEx
     /// <param name="directory">The directory to delete.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>True if successful, false otherwise.</returns>
+    /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> or <see cref="FileExOptions.Cancel"/> is cancelled.</exception>
     public static async Task<bool> DeleteDirectoryAsync(
         string directory,
         CancellationToken cancellationToken = default
     )
     {
+        ThrowIfCancelled(cancellationToken);
         if (Options.TestNoModify)
         {
             return true;
         }
 
+        using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(
+            Options.Cancel,
+            cancellationToken
+        );
         bool result = false;
         for (int retryCount = 0; retryCount < Options.RetryCount; retryCount++)
         {
-            if (Options.Cancel.IsCancellationRequested || cancellationToken.IsCancellationRequested)
-            {
-                break;
-            }
+            ThrowIfCancelled(cancellationToken);
 
             try
             {
@@ -204,10 +215,9 @@ public static class FileEx
             catch (IOException e) when (Log.LogAndHandle(e))
             {
                 Log.LogDeletingDirectory(retryCount, Options.RetryCount, directory);
-                await Task.Delay(Options.RetryWaitTime * 1000, cancellationToken)
-                    .ConfigureAwait(false);
+                await Task.Delay(Options.RetryWaitTime * 1000, linked.Token).ConfigureAwait(false);
             }
-            catch (Exception e) when (Log.LogAndHandle(e))
+            catch (Exception e) when (e is not OperationCanceledException && Log.LogAndHandle(e))
             {
                 break;
             }
@@ -344,12 +354,14 @@ public static class FileEx
     /// <param name="newName">The new file path.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>True if successful, false otherwise.</returns>
+    /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> or <see cref="FileExOptions.Cancel"/> is cancelled.</exception>
     public static async Task<bool> RenameFileAsync(
         string originalName,
         string newName,
         CancellationToken cancellationToken = default
     )
     {
+        ThrowIfCancelled(cancellationToken);
         if (Options.TestNoModify)
         {
             return true;
@@ -370,13 +382,14 @@ public static class FileEx
             return false;
         }
 
+        using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(
+            Options.Cancel,
+            cancellationToken
+        );
         bool result = false;
         for (int retryCount = 0; retryCount < Options.RetryCount; retryCount++)
         {
-            if (Options.Cancel.IsCancellationRequested || cancellationToken.IsCancellationRequested)
-            {
-                break;
-            }
+            ThrowIfCancelled(cancellationToken);
 
             try
             {
@@ -412,10 +425,9 @@ public static class FileEx
                     Log.LogRenaming(retryCount, Options.RetryCount, originalName, newName);
                 }
 
-                await Task.Delay(Options.RetryWaitTime * 1000, cancellationToken)
-                    .ConfigureAwait(false);
+                await Task.Delay(Options.RetryWaitTime * 1000, linked.Token).ConfigureAwait(false);
             }
-            catch (Exception e) when (Log.LogAndHandle(e))
+            catch (Exception e) when (e is not OperationCanceledException && Log.LogAndHandle(e))
             {
                 break;
             }
@@ -486,24 +498,27 @@ public static class FileEx
     /// <param name="newName">The new folder path.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>True if successful, false otherwise.</returns>
+    /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> or <see cref="FileExOptions.Cancel"/> is cancelled.</exception>
     public static async Task<bool> RenameFolderAsync(
         string originalName,
         string newName,
         CancellationToken cancellationToken = default
     )
     {
+        ThrowIfCancelled(cancellationToken);
         if (Options.TestNoModify)
         {
             return true;
         }
 
+        using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(
+            Options.Cancel,
+            cancellationToken
+        );
         bool result = false;
         for (int retryCount = 0; retryCount < Options.RetryCount; retryCount++)
         {
-            if (Options.Cancel.IsCancellationRequested || cancellationToken.IsCancellationRequested)
-            {
-                break;
-            }
+            ThrowIfCancelled(cancellationToken);
 
             try
             {
@@ -526,10 +541,9 @@ public static class FileEx
             {
                 // Retry
                 Log.LogRenaming(retryCount, Options.RetryCount, originalName, newName);
-                await Task.Delay(Options.RetryWaitTime * 1000, cancellationToken)
-                    .ConfigureAwait(false);
+                await Task.Delay(Options.RetryWaitTime * 1000, linked.Token).ConfigureAwait(false);
             }
-            catch (Exception e) when (Log.LogAndHandle(e))
+            catch (Exception e) when (e is not OperationCanceledException && Log.LogAndHandle(e))
             {
                 break;
             }
@@ -628,11 +642,13 @@ public static class FileEx
     /// <param name="directory">The directory to clean.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>True if successful, false otherwise.</returns>
+    /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> or <see cref="FileExOptions.Cancel"/> is cancelled.</exception>
     public static async Task<bool> DeleteInsideDirectoryAsync(
         string directory,
         CancellationToken cancellationToken = default
     )
     {
+        ThrowIfCancelled(cancellationToken);
         if (!Directory.Exists(directory))
         {
             return true;
@@ -744,18 +760,21 @@ public static class FileEx
     /// <param name="fileName">The file path to wait for.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>True if the file became readable, false otherwise.</returns>
+    /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> or <see cref="FileExOptions.Cancel"/> is cancelled.</exception>
     public static async Task<bool> WaitFileReadableAsync(
         string fileName,
         CancellationToken cancellationToken = default
     )
     {
+        ThrowIfCancelled(cancellationToken);
+        using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(
+            Options.Cancel,
+            cancellationToken
+        );
         bool result = false;
         for (int retryCount = 0; retryCount < Options.RetryCount; retryCount++)
         {
-            if (Options.Cancel.IsCancellationRequested || cancellationToken.IsCancellationRequested)
-            {
-                break;
-            }
+            ThrowIfCancelled(cancellationToken);
 
             // Try to access the file
             try
@@ -776,10 +795,9 @@ public static class FileEx
             {
                 // Retry
                 Log.LogWaitingForReadable(retryCount, Options.RetryCount, fileName);
-                await Task.Delay(Options.RetryWaitTime * 1000, cancellationToken)
-                    .ConfigureAwait(false);
+                await Task.Delay(Options.RetryWaitTime * 1000, linked.Token).ConfigureAwait(false);
             }
-            catch (Exception e) when (Log.LogAndHandle(e))
+            catch (Exception e) when (e is not OperationCanceledException && Log.LogAndHandle(e))
             {
                 break;
             }
@@ -1156,6 +1174,7 @@ public static class FileEx
     /// <param name="size">The size of the file in bytes.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>True if successful, false otherwise.</returns>
+    /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken"/> or <see cref="FileExOptions.Cancel"/> is cancelled.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Security",
         "CA5394:Do not use insecure randomness",
@@ -1167,6 +1186,11 @@ public static class FileEx
         CancellationToken cancellationToken = default
     )
     {
+        using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(
+            Options.Cancel,
+            cancellationToken
+        );
+        ThrowIfCancelled(cancellationToken);
         try
         {
             FileStream stream = File.Open(
@@ -1187,19 +1211,17 @@ public static class FileEx
                 long remaining = size;
                 while (remaining > 0)
                 {
+                    ThrowIfCancelled(cancellationToken);
                     rand.NextBytes(buffer);
                     long writeSize = Math.Min(remaining, Convert.ToInt64(buffer.Length));
                     await stream
-                        .WriteAsync(
-                            buffer.AsMemory(0, Convert.ToInt32(writeSize)),
-                            cancellationToken
-                        )
+                        .WriteAsync(buffer.AsMemory(0, Convert.ToInt32(writeSize)), linked.Token)
                         .ConfigureAwait(false);
                     remaining -= writeSize;
                 }
             }
         }
-        catch (Exception e) when (Log.LogAndHandle(e))
+        catch (Exception e) when (e is not OperationCanceledException && Log.LogAndHandle(e))
         {
             return false;
         }

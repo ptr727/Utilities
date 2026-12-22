@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 
 namespace ptr727.Utilities.Tests;
 
+[Collection("FileExOptions")]
 public sealed class FileExTests : IDisposable
 {
     private readonly string _tempDir = Path.Combine(
