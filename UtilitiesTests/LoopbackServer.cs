@@ -82,6 +82,15 @@ internal sealed class LoopbackServer : IDisposable
     public int RequestCount => Volatile.Read(ref _requestCount);
 
     /// <summary>
+    /// Gets the number of connections the server has accepted, whether or not a request followed.
+    /// </summary>
+    /// <remarks>
+    /// The accept loop counts connections in arrival order.
+    /// Once a later connection has been answered, every earlier one is already in the count.
+    /// </remarks>
+    public int ConnectionCount => Volatile.Read(ref _connectionCount);
+
+    /// <summary>
     /// Stops the listener and waits for the accept loop to finish.
     /// </summary>
     public void Dispose()
@@ -133,6 +142,8 @@ internal sealed class LoopbackServer : IDisposable
             {
                 return;
             }
+
+            _ = Interlocked.Increment(ref _connectionCount);
 
             Task connection = Task.Run(async () =>
             {
@@ -265,6 +276,7 @@ internal sealed class LoopbackServer : IDisposable
     );
     private readonly Task _acceptTask;
     private readonly ConcurrentDictionary<Task, byte> _connections = new();
+    private int _connectionCount;
     private int _requestCount;
     private bool _disposed;
 }
