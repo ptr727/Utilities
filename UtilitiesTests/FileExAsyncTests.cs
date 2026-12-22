@@ -511,4 +511,35 @@ public class FileExAsyncTests
             }
         }
     }
+
+    [Fact]
+    public async Task DeleteInsideDirectoryAsync_UnreadableDirectory_ReturnsFalse()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Unix file modes are not available on Windows.");
+            return;
+        }
+        Assert.SkipWhen(Environment.IsPrivilegedProcess, "Root ignores directory permissions.");
+
+        DirectoryInfo tempDir = Directory.CreateTempSubdirectory();
+        UnixFileMode original = tempDir.UnixFileMode;
+
+        try
+        {
+            tempDir.UnixFileMode = UnixFileMode.None;
+
+            bool result = await FileEx.DeleteInsideDirectoryAsync(
+                tempDir.FullName,
+                TestContext.Current.CancellationToken
+            );
+
+            _ = result.Should().BeFalse();
+        }
+        finally
+        {
+            tempDir.UnixFileMode = original;
+            tempDir.Delete(recursive: true);
+        }
+    }
 }
