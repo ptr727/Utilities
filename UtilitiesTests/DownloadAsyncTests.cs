@@ -314,7 +314,11 @@ public class DownloadAsyncTests
             .Should()
             .ThrowAsync<OperationCanceledException>();
 
-        _ = server.RequestCount.Should().Be(0);
+        // A count read now could miss a connection the server has yet to accept.
+        // The probe has its own client, so it cannot reuse a connection the download left behind.
+        using HttpClient probe = new();
+        _ = await probe.GetStringAsync(server.OkUri, TestContext.Current.CancellationToken);
+        _ = server.ConnectionCount.Should().Be(1, "only the probe may connect");
     }
 
     [Fact]

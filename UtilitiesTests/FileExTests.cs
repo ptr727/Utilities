@@ -174,6 +174,71 @@ public sealed class FileExTests : IDisposable
     }
 
     [Fact]
+    public void DeleteInsideDirectory_UnreadableDirectory_ReturnsFalse()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Unix file modes are not available on Windows.");
+            return;
+        }
+        Assert.SkipWhen(Environment.IsPrivilegedProcess, "Root ignores directory permissions.");
+
+        DirectoryInfo dir = new(NewDir("unreadable"));
+        UnixFileMode original = dir.UnixFileMode;
+
+        try
+        {
+            dir.UnixFileMode = UnixFileMode.None;
+
+            _ = FileEx.DeleteInsideDirectory(dir.FullName).Should().BeFalse();
+        }
+        finally
+        {
+            dir.UnixFileMode = original;
+        }
+    }
+
+    [Fact]
+    public void DeleteEmptyDirectories_UnreadableSubdirectory_ReturnsFalse()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Unix file modes are not available on Windows.");
+            return;
+        }
+        Assert.SkipWhen(Environment.IsPrivilegedProcess, "Root ignores directory permissions.");
+
+        string root = NewDir("root");
+        DirectoryInfo unreadable = Directory.CreateDirectory(Path.Combine(root, "unreadable"));
+        UnixFileMode original = unreadable.UnixFileMode;
+
+        try
+        {
+            unreadable.UnixFileMode = UnixFileMode.None;
+
+            int deleted = 0;
+            _ = FileEx.DeleteEmptyDirectories(root, ref deleted).Should().BeFalse();
+            _ = deleted.Should().Be(0);
+            _ = unreadable.Exists.Should().BeTrue();
+        }
+        finally
+        {
+            unreadable.UnixFileMode = original;
+        }
+    }
+
+    [Fact]
+    public void DeleteEmptyDirectories_Missing_ReturnsFalse()
+    {
+        int deleted = 0;
+        _ = FileEx
+            .DeleteEmptyDirectories(Path.Combine(_tempDir, "missing"), ref deleted)
+            .Should()
+            .BeFalse();
+        _ = deleted.Should().Be(0);
+    }
+
+    [Fact]
     public void DeleteInsideDirectory_Missing_ReturnsTrue() =>
         _ = FileEx.DeleteInsideDirectory(Path.Combine(_tempDir, "missing")).Should().BeTrue();
 

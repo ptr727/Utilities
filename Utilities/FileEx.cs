@@ -560,33 +560,40 @@ public static class FileEx
     /// <returns>True if successful, false otherwise.</returns>
     public static bool DeleteEmptyDirectories(string directory, ref int deleted)
     {
-        // Find all directories in this directory, not all subdirectories, we will call recursively
-        DirectoryInfo parentInfo = new(directory);
-        foreach (
-            DirectoryInfo dirInfo in parentInfo.EnumerateDirectories(
-                "*",
-                SearchOption.TopDirectoryOnly
-            )
-        )
+        try
         {
-            // Call recursively for this directory
-            if (!DeleteEmptyDirectories(dirInfo.FullName, ref deleted))
+            // Find all directories in this directory, not all subdirectories, we will call recursively
+            DirectoryInfo parentInfo = new(directory);
+            foreach (
+                DirectoryInfo dirInfo in parentInfo.EnumerateDirectories(
+                    "*",
+                    SearchOption.TopDirectoryOnly
+                )
+            )
             {
-                return false;
-            }
+                // Call recursively for this directory
+                if (!DeleteEmptyDirectories(dirInfo.FullName, ref deleted))
+                {
+                    return false;
+                }
 
-            // Test for files and directories, if none, delete this directory
-            if (dirInfo.GetFiles().Length != 0 || dirInfo.GetDirectories().Length != 0)
-            {
-                continue;
-            }
+                // Test for files and directories, if none, delete this directory
+                if (dirInfo.GetFiles().Length != 0 || dirInfo.GetDirectories().Length != 0)
+                {
+                    continue;
+                }
 
-            if (!DeleteDirectory(dirInfo.FullName))
-            {
-                return false;
-            }
+                if (!DeleteDirectory(dirInfo.FullName))
+                {
+                    return false;
+                }
 
-            deleted++;
+                deleted++;
+            }
+        }
+        catch (Exception e) when (Log.LogAndHandle(e))
+        {
+            return false;
         }
 
         return true;
@@ -605,32 +612,39 @@ public static class FileEx
             return true;
         }
 
-        // Delete all files in this directory
-        DirectoryInfo parentInfo = new(directory);
-        if (parentInfo.GetFiles().Any(fileInfo => !DeleteFile(fileInfo.FullName)))
+        try
+        {
+            // Delete all files in this directory
+            DirectoryInfo parentInfo = new(directory);
+            if (parentInfo.GetFiles().Any(fileInfo => !DeleteFile(fileInfo.FullName)))
+            {
+                return false;
+            }
+
+            // Find all directories in this directory, not all subdirectories, we will call recursively
+            foreach (
+                DirectoryInfo dirInfo in parentInfo.EnumerateDirectories(
+                    "*",
+                    SearchOption.TopDirectoryOnly
+                )
+            )
+            {
+                // Call recursively for this directory
+                if (!DeleteInsideDirectory(dirInfo.FullName))
+                {
+                    return false;
+                }
+
+                // Delete this directory
+                if (!DeleteDirectory(dirInfo.FullName))
+                {
+                    return false;
+                }
+            }
+        }
+        catch (Exception e) when (Log.LogAndHandle(e))
         {
             return false;
-        }
-
-        // Find all directories in this directory, not all subdirectories, we will call recursively
-        foreach (
-            DirectoryInfo dirInfo in parentInfo.EnumerateDirectories(
-                "*",
-                SearchOption.TopDirectoryOnly
-            )
-        )
-        {
-            // Call recursively for this directory
-            if (!DeleteInsideDirectory(dirInfo.FullName))
-            {
-                return false;
-            }
-
-            // Delete this directory
-            if (!DeleteDirectory(dirInfo.FullName))
-            {
-                return false;
-            }
         }
 
         return true;
@@ -654,40 +668,50 @@ public static class FileEx
             return true;
         }
 
-        DirectoryInfo parentInfo = new(directory);
-
-        // Delete all files in this directory
-        foreach (FileInfo fileInfo in parentInfo.GetFiles())
+        try
         {
-            if (!await DeleteFileAsync(fileInfo.FullName, cancellationToken).ConfigureAwait(false))
+            DirectoryInfo parentInfo = new(directory);
+
+            // Delete all files in this directory
+            foreach (FileInfo fileInfo in parentInfo.GetFiles())
             {
-                return false;
+                if (
+                    !await DeleteFileAsync(fileInfo.FullName, cancellationToken)
+                        .ConfigureAwait(false)
+                )
+                {
+                    return false;
+                }
+            }
+
+            // Find all directories in this directory, not all subdirectories, we will call recursively
+            foreach (
+                DirectoryInfo dirInfo in parentInfo.EnumerateDirectories(
+                    "*",
+                    SearchOption.TopDirectoryOnly
+                )
+            )
+            {
+                if (
+                    !await DeleteInsideDirectoryAsync(dirInfo.FullName, cancellationToken)
+                        .ConfigureAwait(false)
+                )
+                {
+                    return false;
+                }
+
+                if (
+                    !await DeleteDirectoryAsync(dirInfo.FullName, cancellationToken)
+                        .ConfigureAwait(false)
+                )
+                {
+                    return false;
+                }
             }
         }
-
-        // Find all directories in this directory, not all subdirectories, we will call recursively
-        foreach (
-            DirectoryInfo dirInfo in parentInfo.EnumerateDirectories(
-                "*",
-                SearchOption.TopDirectoryOnly
-            )
-        )
+        catch (Exception e) when (e is not OperationCanceledException && Log.LogAndHandle(e))
         {
-            if (
-                !await DeleteInsideDirectoryAsync(dirInfo.FullName, cancellationToken)
-                    .ConfigureAwait(false)
-            )
-            {
-                return false;
-            }
-
-            if (
-                !await DeleteDirectoryAsync(dirInfo.FullName, cancellationToken)
-                    .ConfigureAwait(false)
-            )
-            {
-                return false;
-            }
+            return false;
         }
 
         return true;
