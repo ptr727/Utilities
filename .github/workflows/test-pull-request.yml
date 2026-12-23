@@ -1,6 +1,5 @@
 name: Test pull request action
 
-# CI for every pull request into main or develop, and for those two branches after a merge lands on them.
 # The validate and smoke-build jobs are reusable tasks reached by pin, so their bodies are not here.
 # The changes filter and the aggregator are this repository's own, and the aggregator's name is bound by the branch ruleset.
 #
@@ -10,7 +9,6 @@ name: Test pull request action
 # A feature branch matches no push entry, so a pull request still runs exactly once.
 on:
   pull_request:
-    branches: [main, develop]
   push:
     branches: [main, develop]
   workflow_dispatch:
