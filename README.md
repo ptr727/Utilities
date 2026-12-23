@@ -4,7 +4,7 @@ Some useful and not so useful C# .NET utility classes.
 
 ## Build and Distribution <!-- omit from toc -->
 
-- **Source Code**: [GitHub][github-link] for source, issues, discussions, and CI/CD pipelines.
+- **Source Code**: [GitHub][github-link] for source, issues, and CI/CD pipelines.
 - **Versioned Releases**: [GitHub Releases][releases-link] for version-tagged source archives and build artifacts.
 - **NuGet Packages**: [NuGet Packages][nuget-link] for the published `ptr727.Utilities` library.
 
@@ -53,8 +53,7 @@ using ptr727.Utilities;
 
 ## Questions or Issues
 
-- Report a defect or request a feature on [GitHub Issues][issues-link].
-- Ask a question or start a conversation on [GitHub Discussions][discussions-link].
+- Report a defect, request a feature, or ask a question on [GitHub Issues][issues-link].
 
 ## Contributing
 
@@ -122,7 +121,6 @@ Licensed under the [MIT License][license]\
 
 [actions-link]: https://github.com/ptr727/Utilities/actions
 [commits-link]: https://github.com/ptr727/Utilities/commits/main
-[discussions-link]: https://github.com/ptr727/Utilities/discussions
 [github-link]: https://github.com/ptr727/Utilities
 [issues-link]: https://github.com/ptr727/Utilities/issues
 [nuget-link]: https://www.nuget.org/packages/ptr727.Utilities/
