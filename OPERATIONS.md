@@ -91,7 +91,7 @@ The library itself logs through an `ILoggerFactory` seam and configures no sink,
 
 ## Tool Usage
 
-- **CSharpier** owns C# formatting, which is why `IDE0055` is the one analyzer rule relaxed repo-wide. It is a local dotnet tool restored from the manifest, so `dotnet tool restore` precedes any use of it.
+- **CSharpier** owns C# formatting, which is why `IDE0055` is the one analyzer rule relaxed repo-wide, CA2007 being limited to libraries rather than relaxed. It is a local dotnet tool restored from the manifest, so `dotnet tool restore` precedes any use of it.
 - **`dotnet format style`** is built into the SDK and needs no restore.
 - **Husky.Net** runs the .NET half of the local pre-commit gate, defined in [`.husky/task-runner.json`](./.husky/task-runner.json). It carries the two formatting tasks rather than the whole clean-compile, so the build stays a step you run yourself and CI is the backstop. The hook then adds the prose and EOL gates, while the Docker linters stay in CI and the VS Code Lint tasks.
 - **Docker** is required for the document linters, the shell linters, and the EditorConfig checker, and for nothing else in this repo.
@@ -99,7 +99,7 @@ The library itself logs through an `ILoggerFactory` seam and configures no sink,
 
 ## Configuration Layout
 
-- [`.editorconfig`](./.editorconfig): the per-file-type line endings and indentation plus the C# and ReSharper style block. The one repo-wide analyzer relaxation is written here with its reason. [`Utilities/.editorconfig`](./Utilities/.editorconfig) and [`UtilitiesTests/.editorconfig`](./UtilitiesTests/.editorconfig) narrow rules to their own project.
+- [`.editorconfig`](./.editorconfig): the per-file-type line endings and indentation plus the C# and ReSharper style block. The one repo-wide analyzer relaxation is written here with its reason, beside the setting that limits CA2007 to libraries. [`Utilities/.editorconfig`](./Utilities/.editorconfig) and [`UtilitiesTests/.editorconfig`](./UtilitiesTests/.editorconfig) narrow rules to their own project.
 - [`.gitattributes`](./.gitattributes): git's own line-ending enforcement, normalizing every detected text file to LF and holding the Windows command-script exceptions.
 - [`.markdownlint-cli2.jsonc`](./.markdownlint-cli2.jsonc), [`cspell.json`](./cspell.json), [`.editorconfig-checker.json`](./.editorconfig-checker.json): the document lint configuration the editor, the CLI, and CI share.
 - [`global.json`](./global.json): the SDK line and the `dotnet test` runner. It pins the .NET 11 SDK and rolls forward to its latest installed feature band, never to a newer major version. So every host needs a .NET 11 SDK, and builds on it even when a newer SDK is also present. The net10.0 test leg also needs a .NET 10 runtime. It also puts the test run on Microsoft.Testing.Platform.
