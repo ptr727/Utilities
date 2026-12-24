@@ -24,7 +24,8 @@ jobs:
 
   # This repository builds one release target, the NuGet package (D1.1).
   # The filter entries are the publisher's own shipped-input list, so the smoke gate and the publish gate agree on what affects the package by construction.
-  # Naming the inputs rather than excluding workflow files means a documentation-only or workflow-only pull request skips the smoke build rather than packing the library for nothing (D1.4, and scenarios S2 and S3).
+  # Inputs are named rather than workflow files excluded (D1.4, and scenarios S2 and S3).
+  # So a pull request changing only workflows, or only docs outside the package, skips the smoke build.
   changes:
     name: Detect changed targets job
     runs-on: ubuntu-latest
@@ -48,6 +49,7 @@ jobs:
           filters: |
             release:
               - 'Utilities/**'
+              - 'README.md' # Packed into the package, so a shipped input (D1.1).
               - 'version.json'
               - 'Directory.Build.props'
               - 'Directory.Packages.props'
@@ -55,7 +57,7 @@ jobs:
 
   validate:
     name: Validate job
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@aae843c9953a6b8fb1e43799f5101f2e5612e210 # 2.0.1930
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@438acec4d44fe46177a2c70e74e2eb7794fd1f41 # 2.0.1940
     permissions:
       contents: read
       pull-requests: read
@@ -75,7 +77,7 @@ jobs:
     name: Smoke build job
     needs: [changes]
     if: needs.changes.outputs.release == 'true' || github.event_name == 'workflow_dispatch'
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@aae843c9953a6b8fb1e43799f5101f2e5612e210 # 2.0.1930
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@438acec4d44fe46177a2c70e74e2eb7794fd1f41 # 2.0.1940
     permissions:
       contents: read
     with:
