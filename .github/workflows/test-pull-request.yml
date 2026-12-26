@@ -106,11 +106,15 @@ jobs:
       - name: Check workflow results step
         run: |
           set -Eeuo pipefail
-          for result in "changes:${{ needs.changes.result }}" "validate:${{ needs.validate.result }}" "smoke-build:${{ needs.smoke-build.result }}"; do
+          for result in "changes:${{ needs.changes.result }}" "validate:${{ needs.validate.result }}"; do
             name="${result%%:*}"
             value="${result#*:}"
-            if [[ "$value" != "success" && "$value" != "skipped" ]]; then
+            if [[ "$value" != "success" ]]; then
               echo "::error::Job '$name' did not succeed ($value)."
               exit 1
             fi
           done
+          if [[ "${{ needs.smoke-build.result }}" != "success" && "${{ needs.smoke-build.result }}" != "skipped" ]]; then
+            echo "::error::Job 'smoke-build' did not succeed (${{ needs.smoke-build.result }})."
+            exit 1
+          fi
