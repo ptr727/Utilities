@@ -53,10 +53,13 @@ using ptr727.Utilities;
 
 ## Questions or Issues
 
-- Report a defect, request a feature, or ask a question on [GitHub Issues][issues-link].
+- Report a bug on [GitHub Issues][issues-link]. This repository takes bug reports only.
+- See [`CONTRIBUTING.md`][contributing] for what a report needs.
 
 ## Contributing
 
+- **Who contributes**:
+  - Only a collaborator, or one of the repository's own bots, opens a pull request, per [`CONTRIBUTING.md`][contributing].
 - **Branching workflow**:
   - The repo uses a two-branch model with ruleset-enforced merge methods.
   - Feature branch -> `develop` via **squash merge** (develop is kept linear).
@@ -130,6 +133,7 @@ Licensed under the [MIT License][license]\
 
 [architecture]: ./ARCHITECTURE.md
 [codestyle]: ./CODESTYLE.md
+[contributing]: ./CONTRIBUTING.md
 [editorconfig]: ./.editorconfig
 [license]: ./LICENSE
 [operations]: ./OPERATIONS.md
