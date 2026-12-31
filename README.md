@@ -29,7 +29,7 @@ A release is published when an automated dependency or code-generation update to
 - **Breaking**: The asynchronous `Download` methods throw `OperationCanceledException` when the caller's token is cancelled, instead of returning failure.
 - **Breaking**: The asynchronous `FileEx` methods that take a token throw `OperationCanceledException` on every cancellation, instead of returning failure (after 4.3.2).
 
-See [Release History](./HISTORY.md) for complete release notes and older versions.
+See [Release History][history] for complete release notes and older versions.
 
 ## Table of Contents <!-- omit from toc -->
 
@@ -135,6 +135,7 @@ Licensed under the [MIT License][license]\
 [codestyle]: ./CODESTYLE.md
 [contributing]: ./CONTRIBUTING.md
 [editorconfig]: ./.editorconfig
+[history]: ./HISTORY.md
 [license]: ./LICENSE
 [operations]: ./OPERATIONS.md
 [workflow]: ./WORKFLOW.md
